@@ -35,6 +35,16 @@ jobs:
           cp assets/banner.svg assets/logo.svg _site/assets/
           cp LICENSE _site/LICENSE
 
+      - name: Clear previous Pages artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" --paginate \
+            --jq '.artifacts[] | select(.name == "github-pages") | .id' |
+          while read id; do
+            gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id"
+          done
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

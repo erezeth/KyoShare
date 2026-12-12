@@ -17,6 +17,9 @@
 - GitHub release workflow (`.github/workflows/release.yml`): manual
   `workflow_dispatch` build on Windows, uploads `kyo-share.exe` as an
   artifact, and optionally creates a GitHub release when a tag is given.
+- The Pages workflow (`page.yml`) deletes leftover `github-pages`
+  artifacts from earlier attempts of the same run before uploading, so
+  re-running it no longer fails deploy with duplicate artifacts.
 - The GUI window now uses the KyoShare logo as its window/tab-bar icon
   (`logo_rgba(128)` from the same geometry as `assets/logo.svg`; the tray
   icon reuses the same function at 32px).
