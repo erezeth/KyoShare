@@ -1,7 +1,6 @@
 <div align="center">
   <img src="assets/logo.svg" alt="KyoShare: share text and files between devices on the same LAN" width="180px" height="auto" />
 
-
 # KyoShare
 
 Share text, photos, videos, and files between devices on the same LAN over a WebSocket connection. No database, no cloud, no file storage: content is relayed through the server and kept in memory.
