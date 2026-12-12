@@ -58,7 +58,7 @@
   module pixels, and shares the tested `qr_dark_cells()` matrix with the
   server crate.
 - The GUI exe is now a windows-subsystem app (`#![windows_subsystem =
-  "windows"]`): launching it no longer opens a terminal window.
+"windows"]`): launching it no longer opens a terminal window.
 - Web UI lightweight pass (lightness first): flat background instead of
   radial gradients, all `backdrop-filter` blur removed from header, footer
   and overlays, 44px minimum icon buttons, and `prefers-reduced-motion`
