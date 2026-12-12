@@ -20,6 +20,12 @@
 - The GUI window now uses the KyoShare logo as its window/tab-bar icon
   (`logo_rgba(128)` from the same geometry as `assets/logo.svg`; the tray
   icon reuses the same function at 32px).
+- Repository preview page (`preview.html` in the repo root): a static,
+  dependency-free project page reusing `assets/banner.svg` and
+  `assets/logo.svg`, linked from the README badges area, with a labeled
+  example mock of the web app interface. It is deployed to GitHub Pages
+  by `.github/workflows/page.yml`, which stages `preview.html` as
+  `_site/index.html` with the assets and `LICENSE`.
 - All user-facing text translated from Indonesian to English: web UI
   (`public/index.html`, `public/app.js`, page language `en`) and the
   desktop GUI (`src/main.rs`, including tray menu and error messages).
