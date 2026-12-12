@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/logo.svg" alt="KyoShare: share text and files between devices on the same LAN" width="100%" />
+  <img src="assets/logo.svg" alt="KyoShare: share text and files between devices on the same LAN" width="180px" height="auto" />
 
 
 # KyoShare
