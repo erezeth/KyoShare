@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark light" />
+<meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#0a1512" id="themeColor" />
 <meta name="description" content="Bagikan teks, foto, video, dan file antar perangkat di jaringan lokal yang sama." />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <link rel="icon" type="image/png" sizes="128x128" href="/icon.png" />
 <link rel="apple-touch-icon" href="/icon.png" />
-<title>Local Share</title>
+<title>KyoShare</title>
 <style>
   :root {
     color-scheme: dark;
@@ -41,34 +41,6 @@
     --scroll: #254134;
     --font: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   }
-  :root[data-theme="light"] {
-    color-scheme: light;
-    --bg: #eff5f1;
-    --bg-soft: #e6efe9;
-    --panel: #ffffff;
-    --panel-2: #f0f6f2;
-    --input-bg: #f7fbf8;
-    --border: #d8e5dc;
-    --border-strong: #bfd4c6;
-    --text: #0c2018;
-    --text-soft: #2c4438;
-    --muted: #5d7a6b;
-    --accent: #059669;
-    --accent-strong: #059669;
-    --on-accent: #ffffff;
-    --accent-soft: rgba(5, 150, 105, .1);
-    --focus: rgba(5, 150, 105, .22);
-    --success: #16a34a;
-    --success-soft: rgba(22, 163, 74, .12);
-    --warning: #b45309;
-    --danger: #dc2626;
-    --bubble: #ffffff;
-    --overlay: rgba(12, 32, 24, .42);
-    --shadow: 0 20px 48px rgba(12, 32, 24, .16);
-    --shadow-soft: 0 1px 2px rgba(12, 32, 24, .06);
-    --glow: rgba(5, 150, 105, .07);
-    --scroll: #b9cfc2;
-  }
   *, *::before, *::after { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html {
@@ -86,10 +58,7 @@
   body {
     font: 16px/1.5 var(--font);
     color: var(--text);
-    background:
-      radial-gradient(circle at 6% -6%, var(--glow), transparent 30rem),
-      radial-gradient(circle at 100% 106%, var(--glow), transparent 26rem),
-      var(--bg);
+    background: var(--bg);
     overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
   }
@@ -99,9 +68,8 @@
   ::selection { background: var(--accent-soft); }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .icon { width: 19px; height: 19px; display: block; flex: 0 0 auto; }
-  .i-sun { display: none; }
-  :root[data-theme="light"] .i-sun { display: block; }
-  :root[data-theme="light"] .i-moon { display: none; }
+  .reconnect-btn[disabled] { opacity: .45; cursor: default; }
+  .reconnect-btn.is-offline { color: var(--accent); border-color: var(--accent-strong); }
 
   /* layout */
   #app {
@@ -131,8 +99,8 @@
     justify-content: center;
     gap: 7px;
     border-radius: 12px;
-    min-width: 42px;
-    min-height: 42px;
+    min-width: 44px;
+    min-height: 44px;
     padding: 9px 12px;
     font-size: 14px;
     font-weight: 600;
@@ -160,10 +128,8 @@
     align-items: center;
     gap: 8px;
     padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
-    background: color-mix(in srgb, var(--panel) 88%, transparent);
+    background: var(--panel);
     border-bottom: 1px solid var(--border);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
     min-width: 0;
   }
   .header-brand {
@@ -193,7 +159,7 @@
     transition: background .2s;
   }
   #myNameBtn .dot.online { background: var(--success); box-shadow: 0 0 0 3px var(--success-soft); }
-  #myNameBtn .pencil { font-size: 11px; opacity: .65; flex: 0 0 auto; }
+  #myNameBtn .pencil { font-size: 12px; opacity: .65; flex: 0 0 auto; }
   @media (min-width: 820px) { #header { display: none; } }
 
   /* sidebar */
@@ -228,7 +194,7 @@
   .brand-mark img { width: 28px; height: 28px; display: block; }
   .brand small {
     display: block;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
     color: var(--muted);
     letter-spacing: .2px;
@@ -248,7 +214,7 @@
     justify-content: space-between;
     gap: 8px;
     margin-bottom: 9px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: .9px;
     text-transform: uppercase;
@@ -383,7 +349,7 @@
     transition: background .2s;
   }
   #connDot.online { background: var(--success); box-shadow: 0 0 0 3px var(--success-soft); }
-  #connLabel { font-size: 11px; line-height: 1; color: var(--muted); white-space: nowrap; }
+  #connLabel { font-size: 12px; line-height: 1; color: var(--muted); white-space: nowrap; }
   #connStatus.online #connLabel { color: var(--success); }
   #connStatus.connecting #connLabel { color: var(--warning); }
 
@@ -443,7 +409,7 @@
     border-radius: 18px 6px 18px 18px;
   }
   .msg .from {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: .2px;
     color: var(--muted);
@@ -465,7 +431,7 @@
     border: 0;
     background: transparent;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
     padding: 2px 4px;
     border-radius: 6px;
   }
@@ -541,10 +507,8 @@
   #footer {
     grid-area: footer;
     padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-    background: color-mix(in srgb, var(--panel) 90%, transparent);
+    background: var(--panel);
     border-top: 1px solid var(--border);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
     min-width: 0;
   }
   @media (min-width: 820px) {
@@ -588,7 +552,7 @@
     max-width: 860px;
     margin: 5px auto 0;
     padding: 0 6px;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
     text-align: right;
   }
@@ -616,7 +580,7 @@
   }
   .popover-head {
     padding: 4px 8px 8px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: .8px;
     text-transform: uppercase;
@@ -692,8 +656,6 @@
     z-index: 200;
     padding: 20px;
     padding-bottom: calc(20px + env(safe-area-inset-bottom));
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
   }
   .overlay-card {
     background: var(--panel);
@@ -743,7 +705,7 @@
     align-items: center;
     gap: 10px;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
     text-transform: uppercase;
     letter-spacing: .8px;
   }
@@ -787,8 +749,6 @@
     font-size: 18px;
     font-weight: 700;
     pointer-events: none;
-    backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
   }
 
   /* toasts */
@@ -846,11 +806,18 @@
   }
   @media (max-width: 359px) {
     #header { padding-left: 6px; padding-right: 6px; gap: 4px; }
-    #header .icon-btn, #header .chip-btn { padding: 7px 9px; min-width: 36px; min-height: 36px; font-size: 13px; }
+    #header .icon-btn, #header .chip-btn { padding: 7px 9px; font-size: 13px; }
     #footer { padding-left: 7px; padding-right: 7px; }
     #composer { gap: 5px; padding: 5px; }
     .msg { max-width: 90%; }
     #recipientBtn { max-width: 74px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
   }
 </style>
 </head>
@@ -862,7 +829,7 @@
       <span class="brand-mark" aria-hidden="true">
         <img src="/icon.png" alt="" width="28" height="28" decoding="async" />
       </span>
-      <span>Local Share<small>Berbagi di jaringan lokal</small></span>
+      <span>KyoShare<small>Berbagi di jaringan lokal</small></span>
     </div>
 
     <div class="side-status">
@@ -885,9 +852,9 @@
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01"/></svg>
         <span>QR</span>
       </button>
-      <button id="themeBtn2" class="icon-btn" type="button" aria-label="Ganti tema">
-        <svg class="icon i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        <svg class="icon i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <button class="icon-btn reconnect-btn" type="button" aria-label="Sambung ulang" title="Sambung ulang">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        <span>Sambung Ulang</span>
       </button>
     </div>
 
@@ -905,7 +872,7 @@
     </button>
     <span class="header-brand" aria-hidden="true">
       <img src="/icon.png" alt="" width="26" height="26" decoding="async" />
-      <span>Local Share</span>
+      <span>KyoShare</span>
     </span>
     <button id="myNameBtn" class="chip-btn" type="button" title="Ganti nama">
       <span class="dot"></span>
@@ -913,9 +880,8 @@
       <span class="pencil">✏️</span>
     </button>
     <div class="header-actions">
-      <button id="themeBtn" class="icon-btn" type="button" aria-label="Ganti tema">
-        <svg class="icon i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        <svg class="icon i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <button class="icon-btn reconnect-btn" type="button" aria-label="Sambung ulang" title="Sambung ulang">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
       </button>
       <button id="qrBtn" class="icon-btn" type="button" aria-label="QR">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01"/></svg>

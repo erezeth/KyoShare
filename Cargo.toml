@@ -1,12 +1,12 @@
 [package]
-name = "local-share"
+name = "kyo-share"
 version = "1.1.0"
 edition = "2021"
 license = "MIT"
 description = "Share text and files between devices on the same LAN (native GUI + web)"
 
 [[bin]]
-name = "local-share"
+name = "kyo-share"
 path = "src/main.rs"
 
 [lib]
@@ -24,10 +24,14 @@ rand = "0.9"
 base64 = "0.22"
 sha2 = "0.10"
 unicode-normalization = "0.1"
+tray-icon = "0.19"
 
 [dev-dependencies]
 tokio-tungstenite = "0.26"
 futures-util = "0.3"
+
+[target.'cfg(windows)'.build-dependencies]
+winres = "0.1"
 
 [profile.release]
 lto = true

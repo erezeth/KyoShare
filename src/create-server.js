@@ -24,7 +24,7 @@ async function loadTlsOptions(config) {
   }
 }
 
-async function createLocalShareServer({ env = process.env, logger: injectedLogger } = {}) {
+async function createKyoShareServer({ env = process.env, logger: injectedLogger } = {}) {
   const config = loadConfig(env);
   const logger = injectedLogger || createLogger(config.logLevel);
 
@@ -118,4 +118,4 @@ async function createLocalShareServer({ env = process.env, logger: injectedLogge
   };
 }
 
-module.exports = { createLocalShareServer };
+module.exports = { createKyoShareServer };

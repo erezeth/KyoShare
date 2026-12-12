@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" role="img" aria-labelledby="title desc">
+  <title id="title">KyoShare banner</title>
+  <desc id="desc">KyoShare, share text, photos, and files on your LAN.</desc>
+  <rect width="1200" height="400" fill="#0a1512"/>
+  <g transform="translate(72 64) scale(0.532552)">
+    <rect width="512" height="512" rx="104" fill="#101f19"/>
+    <g fill="none" stroke="#34d399" stroke-width="46" stroke-linecap="round">
+      <path d="M176 128 V384"/>
+      <path d="M184 248 L330 142"/>
+      <path d="M184 264 L338 382"/>
+    </g>
+    <g fill="#34d399">
+      <circle cx="338" cy="136" r="31"/>
+      <circle cx="346" cy="388" r="31"/>
+    </g>
+    <g fill="#101f19">
+      <circle cx="338" cy="136" r="11"/>
+      <circle cx="346" cy="388" r="11"/>
+    </g>
+  </g>
+  <text x="412" y="196" font-family="'Segoe UI', system-ui, sans-serif" font-size="88" font-weight="700" fill="#e9f4ee">KyoShare</text>
+  <text x="416" y="256" font-family="'Segoe UI', system-ui, sans-serif" font-size="34" fill="#7e9a8c">Share text, photos, and files on your LAN.</text>
+  <rect x="416" y="292" width="72" height="8" rx="4" fill="#34d399"/>
+</svg>

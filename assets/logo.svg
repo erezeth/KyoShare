@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">KyoShare logo</title>
+  <desc id="desc">Letter K formed by share nodes on a dark green field.</desc>
+  <rect width="512" height="512" rx="104" fill="#0a1512"/>
+  <g fill="none" stroke="#34d399" stroke-width="46" stroke-linecap="round">
+    <path d="M176 128 V384"/>
+    <path d="M184 248 L330 142"/>
+    <path d="M184 264 L338 382"/>
+  </g>
+  <g fill="#34d399">
+    <circle cx="338" cy="136" r="31"/>
+    <circle cx="346" cy="388" r="31"/>
+  </g>
+  <g fill="#0a1512">
+    <circle cx="338" cy="136" r="11"/>
+    <circle cx="346" cy="388" r="11"/>
+  </g>
+</svg>

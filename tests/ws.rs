@@ -1,5 +1,5 @@
 use futures_util::{SinkExt, StreamExt};
-use local_share::server::{serve, ServerStatus};
+use kyo_share::server::{serve, ServerStatus};
 use serde_json::{json, Value};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;

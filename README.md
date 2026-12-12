@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Local Share — share text and files between devices on the same LAN" width="100%" />
+  <img src="assets/banner.svg" alt="KyoShare: share text and files between devices on the same LAN" width="100%" />
 </p>
 
-# Local Share
+# KyoShare
 
 Share text, photos, videos, and files between devices on the same LAN over a WebSocket connection. No database, no cloud, no file storage: content is relayed through the server and kept in memory.
 
@@ -13,13 +13,13 @@ Share text, photos, videos, and files between devices on the same LAN over a Web
 - Send photos, videos, and other files
 - **Targeted file transfers** with per-recipient delivery; broadcast is still available
 - Transfer progress and connection status in the UI
-- Fresh green-themed interface with **dark and light modes** that default to the system preference and remember your choice
+- Fresh green-themed **dark-only** interface, with a **Sambung Ulang** (reconnect) button that appears highlighted whenever the connection drops
 - Lightweight front-end: one HTML file plus one script, system fonts, inline SVG icons, and an optimized PNG logo — no frameworks, no build step, no external requests
 - Initial-letter avatars, a CSS-only empty state, and `aria-live` chat announcements
 - Drag & drop files on desktop
 - Temporary nickname — pick your own or continue as guest (`user-1`, `user-2`, ...)
 - Nickname restored after reconnect for the same tab
-- QR code to quickly open on a phone
+- QR code to quickly open on a phone — the QR encodes the join URL **with the access token**, so scanning connects without typing anything; a rotating **4-digit join code** shown in the desktop app works as a typed alternative to the long token
 - Responsive layout, no database, no upload to disk
 - Idle-client heartbeat, strict message validation, rate limits, and graceful shutdown
 
@@ -43,8 +43,8 @@ server.js ──► src/create-server.js
 
 ### UI assets
 
-- [`assets/banner.png`](assets/banner.png) — README banner
-- [`assets/icon.png`](assets/icon.png) — source artwork for the app logo and favicon; a 128 px optimized copy is served from [`public/icon.png`](public/icon.png) (the server only exposes the `public/` directory)
+- [`assets/banner.svg`](assets/banner.svg) — README banner
+- [`assets/logo.svg`](assets/logo.svg) — source artwork for the app logo; [`assets/kyo-share.ico`](assets/kyo-share.ico) is the Windows executable/tray icon source for `app.rc`, and a 128 px copy is served from [`public/icon.png`](public/icon.png) (the server only exposes the `public/` directory)
 
 ### Data flow
 
@@ -66,10 +66,10 @@ A single portable executable with a native GUI launcher — no Node.js install n
 ```powershell
 cargo build --release
 # copy this one file anywhere:
-target\release\local-share.exe
+target\release\kyo-share.exe
 ```
 
-1. Double-click `local-share.exe` — a small window opens.
+1. Double-click `kyo-share.exe` — a small window opens.
 2. Click **▶ Mulai Server**. The window shows the join URL, access token, a 4-digit join code, and a QR code.
 3. Scan the QR (or open the URL) on a phone/other device on the same WiFi/LAN. Chat and file transfer work exactly as in the web app; the port is `3000`. A device that opened the IP manually can type the 4-digit join code into the token prompt instead of the long token; the code rotates on every Start.
 4. Click **■ Berhenti** (or close the window) to stop.
@@ -77,9 +77,12 @@ target\release\local-share.exe
 Notes:
 
 - Windows Firewall may prompt on first start — allow access on private networks only.
-- A fresh access token is generated on every Start and shown in the window. To use a stable one, set `ACCESS_TOKEN` (minimum 16 characters) before launching: `$env:ACCESS_TOKEN = "..."; .\local-share.exe`.
+- A fresh access token is generated on every Start and shown in the window. To use a stable one, set `ACCESS_TOKEN` (minimum 16 characters) before launching: `$env:ACCESS_TOKEN = "..."; .\kyo-share.exe`.
 - Inside the web app, the existing QR button still works (`GET /qr`).
 - Plain HTTP on the LAN (no TLS in this build) — only use on a trusted network.
+- **Minimize ke Tray** hides the window to the system tray (double-click the tray icon or use its menu to restore; quit from there too). The exe is a GUI-subsystem app, so no terminal window opens on launch.
+- iPhone stays "Offline" on first entry? iOS blocks the first WebSocket until Local Network access is allowed: enable **Settings → Privacy & Security → Local Network → Safari/WebKit**, use the same WiFi (not a Guest network), and tap the **Sambung Ulang** button in the web app — it also rescues attempts stuck in "Menyambung…".
+- Tests: `cargo test` (logic + WebSocket integration, including join-code auth and QR/token flow).
 
 The Rust server (`src/server.rs`) is a port of the Node implementation below and keeps the same WebSocket protocol, so the existing web client (`public/`) works unchanged. The Node version remains in the repo as reference/fallback.
 
@@ -158,7 +161,7 @@ Generate a self-signed certificate for a local-only deployment:
 ```bash
 openssl req -x509 -newkey rsa:2048 -nodes \
   -keyout key.pem -out cert.pem -days 365 \
-  -subj "/CN=local-share.local"
+  -subj "/CN=kyo-share.local"
 TLS_KEY=./key.pem TLS_CERT=./cert.pem pnpm start
 ```
 
@@ -266,7 +269,7 @@ Tests use Node's built-in test runner and the existing `ws` dependency; no extra
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: see [SECURITY.md](SECURITY.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

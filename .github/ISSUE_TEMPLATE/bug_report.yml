@@ -1,11 +1,11 @@
 name: Bug report
-description: Report a reproducible problem with Local Share
+description: Report a reproducible problem with KyoShare
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Do not include real access tokens or private file contents. For security issues, follow SECURITY.md instead.
+        Do not include real access tokens or private file contents. For exploitable security issues, do not open a public issue; report privately to the repository owner instead (see README Security notes).
   - type: textarea
     id: summary
     attributes:

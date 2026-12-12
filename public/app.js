@@ -40,9 +40,7 @@
   const connDot = $('connDot');
   const connLabel = $('connLabel');
   const dropzone = $('dropzone');
-  const themeBtn = $('themeBtn');
-  const themeBtn2 = $('themeBtn2');
-  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+  const reconnectBtns = document.querySelectorAll('.reconnect-btn');
   const recipientBtn = $('recipientBtn');
   const recipientLabel = $('recipientLabel');
   const recipientMenu = $('recipientMenu');
@@ -67,53 +65,7 @@
   /* storage */
   let storageWarningShown = false;
   function logWarning(...args) {
-    console.warn('[local-share]', ...args);
-  }
-
-  /* theme */
-  const THEME_KEY = 'ls_theme';
-  const themeButtons = [themeBtn, themeBtn2].filter(Boolean);
-
-  function storedTheme() {
-    try {
-      const value = localStorage.getItem(THEME_KEY);
-      return value === 'light' || value === 'dark' ? value : null;
-    } catch (error) {
-      logWarning('localStorage is unavailable; theme will not persist', error);
-      return null;
-    }
-  }
-
-  function applyTheme(theme) {
-    document.documentElement.dataset.theme = theme;
-    if (themeColorMeta) {
-      themeColorMeta.content = theme === 'light' ? '#eff5f1' : '#0a1512';
-    }
-    const nextLabel = theme === 'light' ? 'Aktifkan mode gelap' : 'Aktifkan mode terang';
-    for (const button of themeButtons) {
-      button.title = nextLabel;
-      button.setAttribute('aria-label', nextLabel);
-    }
-  }
-
-  function chooseTheme(theme, persist = false) {
-    applyTheme(theme);
-    if (!persist) return;
-    try {
-      localStorage.setItem(THEME_KEY, theme);
-    } catch (error) {
-      logWarning('localStorage is unavailable; theme will not persist', error);
-    }
-  }
-
-  const initialTheme =
-    storedTheme() ||
-    (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-  chooseTheme(initialTheme);
-  for (const button of themeButtons) {
-    button.addEventListener('click', () => {
-      chooseTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light', true);
-    });
+    console.warn('[kyo-share]', ...args);
   }
 
   const store = {
@@ -183,7 +135,9 @@
   let authBlocked = false;
   let everConnected = false;
   let reconnectAttempt = 0;
+  let reconnectHintShown = false;
   let reconnectTimer = null;
+  let connectStartedAt = 0;
   let pingTimer = null;
   let lastMessageAt = 0;
   let guestTimer = null;
@@ -252,7 +206,7 @@
   }
 
   function updateTitle() {
-    const base = myName ? `Local Share — ${myName}` : 'Local Share';
+    const base = myName ? `KyoShare — ${myName}` : 'KyoShare';
     document.title = unread ? `(${unread}) ${base}` : base;
   }
 
@@ -262,9 +216,9 @@
     updateTitle();
     if ('Notification' in window && Notification.permission === 'granted') {
       try {
-        const notification = new Notification(from || 'Local Share', {
+        const notification = new Notification(from || 'KyoShare', {
           body,
-          tag: 'local-share',
+          tag: 'kyo-share',
         });
         notification.onclick = () => {
           window.focus();
@@ -642,6 +596,13 @@
     connLabel.textContent = online ? 'Online' : connecting ? 'Menyambung…' : 'Offline';
     connStatus.title = `Status koneksi: ${connLabel.textContent}`;
 
+    for (const btn of reconnectBtns) {
+      // Enabled while connecting too: a first attempt stuck in CONNECTING
+      // (iPhone Local Network prompt) must be abortable by tapping this.
+      btn.disabled = online;
+      btn.classList.toggle('is-offline', !online);
+    }
+
     const chipDot = myNameBtn.querySelector('.dot');
     if (chipDot) chipDot.classList.toggle('online', online);
   }
@@ -654,6 +615,23 @@
       Math.floor(Math.random() * 400);
     clearTimeout(reconnectTimer);
     reconnectTimer = setTimeout(connect, delay);
+  }
+
+  // Abort a stuck socket (e.g. first iPhone attempt hanging in CONNECTING
+  // behind the Local Network prompt) and start a fresh connection.
+  function restartConnect() {
+    if (authBlocked) return;
+    if (ws) {
+      const stale = ws;
+      ws = null;
+      try {
+        stale.close();
+      } catch (error) {
+        logWarning('Unable to close a stuck WebSocket', error);
+      }
+    }
+    reconnectAttempt = 0;
+    connect();
   }
 
   function startHeartbeat() {
@@ -693,6 +671,7 @@
     // Browsers default to Blob; the binary chunk parser expects an ArrayBuffer.
     socket.binaryType = 'arraybuffer';
     ws = socket;
+    connectStartedAt = Date.now();
     authOk = false;
     lastMessageAt = Date.now();
 
@@ -732,9 +711,9 @@
 
     socket.addEventListener('close', (event) => {
       clearTimeout(watchdog);
+      if (socket !== ws) return;
       clearInterval(pingTimer);
       pingTimer = null;
-      if (socket !== ws) return;
       ws = null;
       authOk = false;
       setOnline('offline');
@@ -770,6 +749,10 @@
       }
 
       if (everConnected) addStatus('🔌 Terputus, menyambung ulang...', 'warn');
+      if (!reconnectHintShown) {
+        reconnectHintShown = true;
+        addStatus('↻ Tidak terhubung. Tekan tombol Sambung Ulang di atas untuk mencoba lagi sekarang.', 'warn');
+      }
       scheduleReconnect();
     });
 
@@ -810,6 +793,7 @@
         setOnline('online');
         reconnectAttempt = 0;
         everConnected = true;
+        reconnectHintShown = false;
         clearInterval(pingTimer);
         startHeartbeat();
         sendHello();
@@ -1456,13 +1440,27 @@
   // permission granted only after interaction, close 1006). Any tap is a
   // user gesture after which a retry can succeed, so don't sit out the
   // reconnect backoff (up to 15s) showing Offline.
-  document.addEventListener('pointerdown', () => {
+  document.addEventListener('pointerdown', (event) => {
     if (authBlocked) return;
+    if (event.target.closest && event.target.closest('.reconnect-btn')) return;
     if (!ws || ws.readyState > WebSocket.OPEN) {
       reconnectAttempt = 0;
       connect();
+    } else if (
+      ws.readyState === WebSocket.CONNECTING &&
+      Date.now() - connectStartedAt > 4000
+    ) {
+      restartConnect();
     }
   });
+
+  for (const btn of reconnectBtns) {
+    btn.addEventListener('click', () => {
+      if (authBlocked) return;
+      addStatus('↻ Mencoba menyambung ulang…', 'warn');
+      restartConnect();
+    });
+  }
 
   void boot();
 })();

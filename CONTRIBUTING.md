@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for improving Local Share.
+Thanks for improving KyoShare.
 
 ## Setup
 
@@ -50,4 +50,4 @@ Use clear commit messages. In the PR, describe:
 
 ## Reporting security issues
 
-Please follow [SECURITY.md](SECURITY.md) instead of opening a public issue for an exploitable vulnerability.
+Please follow the [Security notes](README.md#security-notes) in README instead of opening a public issue for an exploitable vulnerability. Send a private report to the repository owner with the affected version/commit, reproduction steps, impact, and any suggested fix.

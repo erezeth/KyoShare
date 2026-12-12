@@ -1,4 +1,4 @@
-use local_share::server::*;
+use kyo_share::server::*;
 use serde_json::json;
 
 #[test]

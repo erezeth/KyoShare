@@ -1,15 +1,15 @@
 'use strict';
 
 const QRCode = require('qrcode');
-const { createLocalShareServer } = require('./src/create-server');
+const { createKyoShareServer } = require('./src/create-server');
 const { buildJoinUrl } = require('./src/utils/network');
 
 async function main() {
-  const app = await createLocalShareServer();
+  const app = await createKyoShareServer();
   const address = await app.listen();
   const url = buildJoinUrl({ config: app.config, port: address.port });
 
-  app.logger.info(`Local Share listening at ${url}`);
+  app.logger.info(`KyoShare listening at ${url}`);
   if (app.config.authRequired) {
     if (app.config.tokenGenerated) {
       app.logger.info('Generated a new access token for this process');
@@ -57,10 +57,10 @@ async function main() {
 }
 
 process.on('unhandledRejection', (reason) => {
-  console.error('[local-share] Unhandled rejection:', reason);
+  console.error('[kyo-share] Unhandled rejection:', reason);
 });
 
 main().catch((error) => {
-  console.error('[local-share] Failed to start:', error);
+  console.error('[kyo-share] Failed to start:', error);
   process.exit(1);
 });
