@@ -1,7 +1,7 @@
 'use strict';
 
 const { WebSocket } = require('ws');
-const { createLocalShareServer } = require('../src/create-server');
+const { createKyoShareServer } = require('../src/create-server');
 
 const TEST_TOKEN = 'test-token-0123456789abcdef';
 const silentLogger = {
@@ -12,7 +12,7 @@ const silentLogger = {
 };
 
 async function startTestServer(env = {}) {
-  const instance = await createLocalShareServer({
+  const instance = await createKyoShareServer({
     env: {
       PORT: '0',
       HOST: '127.0.0.1',

@@ -2,9 +2,7 @@ fn main() {
     #[cfg(windows)]
     {
         let mut res = winres::WindowsResource::new();
-        let rc_path = std::env::current_dir()
-            .expect("cwd")
-            .join("app.rc");
+        let rc_path = std::env::current_dir().expect("cwd").join("app.rc");
         res.set_resource_file(rc_path.to_str().expect("rc path utf8"));
         res.compile()
             .expect("failed to compile app.rc (needs Windows SDK rc.exe)");

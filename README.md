@@ -6,6 +6,10 @@
 
 Share text, photos, videos, and files between devices on the same LAN over a WebSocket connection. No database, no cloud, no file storage: content is relayed through the server and kept in memory.
 
+[![CI](https://github.com/erezeth/KyoShare/actions/workflows/ci.yml/badge.svg)](https://github.com/erezeth/KyoShare/actions/workflows/ci.yml)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![Platform: Windows](https://img.shields.io/badge/platform-Windows-lightgrey.svg)](#native-rust-portable-app-windows)
+
 ## Features
 
 - Token-protected WebSocket and QR endpoint
@@ -22,6 +26,33 @@ Share text, photos, videos, and files between devices on the same LAN over a Web
 - QR code to quickly open on a phone — the QR encodes the join URL **with the access token**, so scanning connects without typing anything; a rotating **4-digit join code** shown in the desktop app works as a typed alternative to the long token
 - Responsive layout, no database, no upload to disk
 - Idle-client heartbeat, strict message validation, rate limits, and graceful shutdown
+
+## Native Rust portable app (Windows)
+
+A single portable executable with a native GUI launcher, no Node.js install needed on the host machine:
+
+```powershell
+cargo build --release
+# copy this one file anywhere:
+target\release\kyo-share.exe
+```
+
+1. Double-click `kyo-share.exe`: a small window opens.
+2. Click **▶ Mulai Server**. The window shows the join URL, access token, a 4-digit join code, and a QR code.
+3. Scan the QR (or open the URL) on a phone/other device on the same WiFi/LAN. Chat and file transfer work exactly as in the web app; the port is `3000`. A device that opened the IP manually can type the 4-digit join code into the token prompt instead of the long token; the code rotates on every Start.
+4. Click **■ Berhenti** (or close the window) to stop.
+
+Notes:
+
+- Windows Firewall may prompt on first start: allow access on private networks only.
+- A fresh access token is generated on every Start and shown in the window. To use a stable one, set `ACCESS_TOKEN` (minimum 16 characters) before launching: `$env:ACCESS_TOKEN = "..."; .\kyo-share.exe`.
+- Inside the web app, the existing QR button still works (`GET /qr`).
+- Plain HTTP on the LAN (no TLS in this build): only use on a trusted network.
+- **Minimize ke Tray** hides the window to the system tray (double-click the tray icon or use its menu to restore; quit from there too). The exe is a GUI-subsystem app, so no terminal window opens on launch.
+- iPhone stays "Offline" on first entry? iOS blocks the first WebSocket until Local Network access is allowed: enable **Settings → Privacy & Security → Local Network → Safari/WebKit**, use the same WiFi (not a Guest network), and tap the **Sambung Ulang** button in the web app; it also rescues attempts stuck in "Menyambung…".
+- Tests: `cargo test` (logic + WebSocket integration, including join-code auth and QR/token flow).
+
+The Rust server (`src/server.rs`) is a port of the Node implementation below and keeps the same WebSocket protocol, so the existing web client (`public/`) works unchanged. The Node version remains in the repo as reference/fallback.
 
 ## Architecture
 
@@ -58,33 +89,6 @@ server.js ──► src/create-server.js
 
 - Node.js **18.17+**
 - All devices on the same WiFi / LAN, or a reachable reverse proxy
-
-## Native Rust portable app (Windows)
-
-A single portable executable with a native GUI launcher — no Node.js install needed on the host machine:
-
-```powershell
-cargo build --release
-# copy this one file anywhere:
-target\release\kyo-share.exe
-```
-
-1. Double-click `kyo-share.exe` — a small window opens.
-2. Click **▶ Mulai Server**. The window shows the join URL, access token, a 4-digit join code, and a QR code.
-3. Scan the QR (or open the URL) on a phone/other device on the same WiFi/LAN. Chat and file transfer work exactly as in the web app; the port is `3000`. A device that opened the IP manually can type the 4-digit join code into the token prompt instead of the long token; the code rotates on every Start.
-4. Click **■ Berhenti** (or close the window) to stop.
-
-Notes:
-
-- Windows Firewall may prompt on first start — allow access on private networks only.
-- A fresh access token is generated on every Start and shown in the window. To use a stable one, set `ACCESS_TOKEN` (minimum 16 characters) before launching: `$env:ACCESS_TOKEN = "..."; .\kyo-share.exe`.
-- Inside the web app, the existing QR button still works (`GET /qr`).
-- Plain HTTP on the LAN (no TLS in this build) — only use on a trusted network.
-- **Minimize ke Tray** hides the window to the system tray (double-click the tray icon or use its menu to restore; quit from there too). The exe is a GUI-subsystem app, so no terminal window opens on launch.
-- iPhone stays "Offline" on first entry? iOS blocks the first WebSocket until Local Network access is allowed: enable **Settings → Privacy & Security → Local Network → Safari/WebKit**, use the same WiFi (not a Guest network), and tap the **Sambung Ulang** button in the web app — it also rescues attempts stuck in "Menyambung…".
-- Tests: `cargo test` (logic + WebSocket integration, including join-code auth and QR/token flow).
-
-The Rust server (`src/server.rs`) is a port of the Node implementation below and keeps the same WebSocket protocol, so the existing web client (`public/`) works unchanged. The Node version remains in the repo as reference/fallback.
 
 ## Quick start (Node version)
 
@@ -273,4 +277,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-MIT
+GPLv3. See [LICENSE](LICENSE).

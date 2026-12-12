@@ -298,7 +298,7 @@
     helper.select();
     const copied = document.execCommand('copy');
     helper.remove();
-    toast(copied ? 'Tersalin' : 'Gagal menyalin');
+    toast(copied ? 'Copied' : 'Copy failed');
   }
 
   function addText(from, text, me, toNames) {
@@ -318,7 +318,7 @@
     const copy = document.createElement('button');
     copy.type = 'button';
     copy.className = 'msg-action';
-    copy.textContent = 'Salin';
+    copy.textContent = 'Copy';
     copy.addEventListener('click', () => void copyText(text));
     actions.appendChild(copy);
 
@@ -350,7 +350,7 @@
       blobUrls.add(url);
     } catch (error) {
       logWarning('Unable to create a preview URL for the received file', error);
-      addStatus(`⚠️ Gagal menampilkan ${cleanDisplayName(name)}`, 'warn');
+      addStatus(`⚠️ Failed to display ${cleanDisplayName(name)}`, 'warn');
       return;
     }
 
@@ -401,7 +401,7 @@
     const retry = document.createElement('button');
     retry.type = 'button';
     retry.className = 'retry-btn';
-    retry.textContent = 'Coba lagi';
+    retry.textContent = 'Try again';
     retry.hidden = true;
 
     wrapper.append(label, bar, retry);
@@ -433,7 +433,7 @@
       fail(reason, onRetry) {
         wrapper.classList.add('error');
         wrapper.classList.remove('ok');
-        label.textContent = `⚠️ ${prefix} gagal: ${reason || 'dibatalkan'}`;
+        label.textContent = `⚠️ ${prefix} failed: ${reason || 'cancelled'}`;
         if (onRetry) {
           retry.hidden = false;
           retry.onclick = () => {
@@ -527,7 +527,7 @@
   function submitToken() {
     const value = tokenInput.value.trim();
     if (!value) {
-      authError.textContent = 'Token tidak boleh kosong.';
+      authError.textContent = 'Token cannot be empty.';
       tokenInput.focus();
       return;
     }
@@ -593,7 +593,7 @@
     connDot.classList.toggle('online', online);
     connStatus.classList.toggle('online', online);
     connStatus.classList.toggle('connecting', connecting);
-    connLabel.textContent = online ? 'Online' : connecting ? 'Menyambung…' : 'Offline';
+    connLabel.textContent = online ? 'Online' : connecting ? 'Connecting…' : 'Offline';
     connStatus.title = `Status koneksi: ${connLabel.textContent}`;
 
     for (const btn of reconnectBtns) {
@@ -639,7 +639,7 @@
     pingTimer = setInterval(() => {
       if (!ws || ws.readyState !== 1) return;
       if (Date.now() - lastMessageAt > 65000) {
-        addStatus('⚠️ Koneksi tidak merespons, menyambung ulang...', 'warn');
+        addStatus('⚠️ Connection not responding, reconnecting...', 'warn');
         try {
           ws.close();
         } catch (error) {
@@ -734,24 +734,24 @@
 
       if (event.code === 4401) {
         clearStoredToken();
-        showAuthOverlay(event.reason || 'Token akses tidak valid.');
+        showAuthOverlay(event.reason || 'Invalid access token.');
         return;
       }
       if (event.code === 4403) {
         addStatus('⚠️ Origin koneksi ditolak oleh server.', 'warn');
       } else if (event.code === 4429) {
-        addStatus('⚠️ Terlalu banyak percobaan. Coba lagi sebentar lagi.', 'warn');
+        addStatus('⚠️ Too many attempts. Try again in a moment.', 'warn');
       } else if (event.code === 1006) {
         addStatus(
-          '⚠️ Koneksi ditolak sebelum terbuka (1006). iPhone: izinkan Settings → Privasi & Keamanan → Jaringan Lokal untuk Safari/WebKit, satu WiFi (bukan Guest), firewall PC izinkan aplikasi ini.',
+          '⚠️ Connection rejected before opening (1006). iPhone: allow Settings → Privacy & Security → Local Network for Safari/WebKit, stay on one WiFi (not Guest), and allow this app in the PC firewall.',
           'warn'
         );
       }
 
-      if (everConnected) addStatus('🔌 Terputus, menyambung ulang...', 'warn');
+      if (everConnected) addStatus('🔌 Disconnected, reconnecting...', 'warn');
       if (!reconnectHintShown) {
         reconnectHintShown = true;
-        addStatus('↻ Tidak terhubung. Tekan tombol Sambung Ulang di atas untuk mencoba lagi sekarang.', 'warn');
+        addStatus('↻ Not connected. Tap the Reconnect button above to retry now.', 'warn');
       }
       scheduleReconnect();
     });
@@ -803,7 +803,7 @@
       case 'auth-error':
         authOk = false;
         clearStoredToken();
-        showAuthOverlay(message.message || 'Token akses tidak valid.');
+        showAuthOverlay(message.message || 'Invalid access token.');
         break;
 
       case 'welcome':
@@ -902,7 +902,7 @@
     avatar.append(dot);
     const label = document.createElement('span');
     label.className = 'user-name';
-    label.textContent = user.name + (isMe ? ' (Anda)' : '');
+    label.textContent = user.name + (isMe ? ' (You)' : '');
     item.append(avatar, label);
     return item;
   }
@@ -935,11 +935,11 @@
     const count = selectedTargets.size;
     recipientAll.checked = count === 0;
     if (count === 0) {
-      recipientLabel.textContent = 'Semua';
+      recipientLabel.textContent = 'Everyone';
     } else if (count === 1) {
       recipientLabel.textContent = targetLabel([...selectedTargets][0]);
     } else {
-      recipientLabel.textContent = `${count} penerima`;
+      recipientLabel.textContent = `${count} recipients`;
     }
   }
 
@@ -978,11 +978,11 @@
 
   function targetLabel(targetId) {
     const target = lastUsers.find((user) => user.id === targetId);
-    return target ? target.name : 'penerima';
+    return target ? target.name : 'recipient';
   }
 
   function targetNames(targets) {
-    return targets.map((id) => (id === selfId ? 'Anda' : targetLabel(id))).join(', ');
+    return targets.map((id) => (id === selfId ? 'You' : targetLabel(id))).join(', ');
   }
 
   recipientBtn.addEventListener('click', () => {
@@ -1053,7 +1053,7 @@
     return new Promise((resolve) => {
       const timer = setTimeout(() => {
         pendingAcks.delete(fileId);
-        resolve({ ok: false, message: 'Server tidak merespons' });
+        resolve({ ok: false, message: 'Server not responding' });
       }, timeoutMs);
 
       pendingAcks.set(fileId, {
@@ -1105,7 +1105,7 @@
 
     const size = Number(file.size);
     if (!Number.isSafeInteger(size) || size < 0) {
-      addStatus('⚠️ Ukuran file tidak valid.', 'warn');
+      addStatus('⚠️ Invalid file size.', 'warn');
       return;
     }
     if (size > maxFileSize) {
@@ -1162,7 +1162,7 @@
     }
     if (!ack.recipients) {
       outgoing.delete(id);
-      record.view.fail('Tidak ada penerima online');
+      record.view.fail('No recipients online');
       return;
     }
 
@@ -1180,7 +1180,7 @@
         if (record.failed) throw new Error(record.failed.message);
 
         const buffer = await readBlob(file.slice(sent, sent + CHUNK));
-        if (!buffer || buffer.byteLength === 0) throw new Error('Gagal membaca file');
+        if (!buffer || buffer.byteLength === 0) throw new Error('Failed to read file');
 
         const packet = new Uint8Array(headerLength + buffer.byteLength);
         packet[0] = idBytes.length;
@@ -1192,7 +1192,7 @@
           await sleep(20);
         }
 
-        if (!socketSend(packet.buffer)) throw new Error('Gagal mengirim chunk');
+        if (!socketSend(packet.buffer)) throw new Error('Failed to send chunk');
         sent += buffer.byteLength;
         record.offset = sent;
         record.view.update(sent);
@@ -1286,7 +1286,7 @@
 
     if (transfer.received !== transfer.size) {
       transfer.view.fail(
-        `Ukuran tidak cocok (${fmtSize(transfer.received)} dari ${fmtSize(transfer.size)})`
+        `Size mismatch (${fmtSize(transfer.received)} of ${fmtSize(transfer.size)})`
       );
       return;
     }
@@ -1297,7 +1297,7 @@
       addFile(transfer.from, transfer.name, transfer.mime, blob, false);
     } catch (error) {
       logWarning('Unable to assemble the received file', error);
-      transfer.view.fail('Gagal menyusun file');
+      transfer.view.fail('Failed to assemble file');
     }
   }
 
@@ -1307,7 +1307,7 @@
     if (!transfer) return;
     incoming.delete(message.fileId);
     transfer.view.fail(
-      message.reason === 'timeout' ? 'Waktu transfer habis' : 'Dibatalkan pengirim'
+      message.reason === 'timeout' ? 'Transfer timed out' : 'Cancelled by sender'
     );
   }
 
@@ -1357,7 +1357,7 @@
       const headers = accessToken ? { 'X-Access-Token': accessToken } : {};
       const response = await fetch('/qr', { headers, cache: 'no-store' });
       if (response.status === 401) {
-        showAuthOverlay('Token akses tidak valid atau sudah berubah.');
+        showAuthOverlay('Access token is invalid or has changed.');
         return;
       }
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -1371,7 +1371,7 @@
       qrModal.hidden = false;
     } catch (error) {
       logWarning('Unable to load the QR code', error);
-      addStatus('⚠️ Gagal ambil QR', 'warn');
+      addStatus('⚠️ Failed to load QR code', 'warn');
     }
   }
 
@@ -1396,7 +1396,7 @@
     const now = Date.now();
     for (const [fileId, transfer] of incoming) {
       if (now - transfer.lastActivityAt > 5 * 60 * 1000) {
-        transfer.view.fail('Waktu transfer habis');
+        transfer.view.fail('Transfer timed out');
         incoming.delete(fileId);
       }
     }
@@ -1414,7 +1414,7 @@
         if (response.ok) {
           const info = await response.json();
           if (info && info.authRequired) {
-            showAuthOverlay('Masukkan token akses dari terminal server.');
+            showAuthOverlay('Enter the access token from the server window.');
             return;
           }
         }
@@ -1457,7 +1457,7 @@
   for (const btn of reconnectBtns) {
     btn.addEventListener('click', () => {
       if (authBlocked) return;
-      addStatus('↻ Mencoba menyambung ulang…', 'warn');
+      addStatus('↻ Trying to reconnect…', 'warn');
       restartConnect();
     });
   }
