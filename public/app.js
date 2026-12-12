@@ -1306,9 +1306,7 @@
     const transfer = incoming.get(message.fileId);
     if (!transfer) return;
     incoming.delete(message.fileId);
-    transfer.view.fail(
-      message.reason === 'timeout' ? 'Transfer timed out' : 'Cancelled by sender'
-    );
+    transfer.view.fail(message.reason === 'timeout' ? 'Transfer timed out' : 'Cancelled by sender');
   }
 
   fileBtn.addEventListener('click', () => fileInput.click());
@@ -1446,10 +1444,7 @@
     if (!ws || ws.readyState > WebSocket.OPEN) {
       reconnectAttempt = 0;
       connect();
-    } else if (
-      ws.readyState === WebSocket.CONNECTING &&
-      Date.now() - connectStartedAt > 4000
-    ) {
+    } else if (ws.readyState === WebSocket.CONNECTING && Date.now() - connectStartedAt > 4000) {
       restartConnect();
     }
   });

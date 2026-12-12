@@ -1,4 +1,5 @@
 # SDD ledger — plan: docs/superpowers/plans/2026-12-12-rust-gui-portable.md
+
 Pre-flight: Task3 consumes Task1 validate + Task2 registry/transfers signatures; Task4 consumes Task3 serve/ServerStatus. No conflicts after builder-check rulings in spec.
 Ruling: implement in-place on main, no per-task commits — user approved implementation in this repo/session, no commit requested; cost: review by diff not commit range.
 Task 1: complete (logic 10/10)

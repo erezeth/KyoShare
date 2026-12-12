@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "GitHub release tag to create (leave empty to only upload a workflow artifact)"
+        description: 'GitHub release tag to create (leave empty to only upload a workflow artifact)'
         required: false
         type: string
 
