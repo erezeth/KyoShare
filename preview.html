@@ -1,283 +1,691 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
-<meta name="description" content="KyoShare: share text, photos, videos, and files between devices on the same local network. No cloud, no database, nothing stored." />
-<title>KyoShare: share files on your local network</title>
-<style>
-  :root {
-    color-scheme: dark;
-    --bg: #0a1512;
-    --panel: #101f19;
-    --panel-2: #152720;
-    --border: #1d332a;
-    --border-strong: #2b4a3c;
-    --text: #e9f4ee;
-    --text-soft: #c2d6cb;
-    --muted: #7e9a8c;
-    --accent: #34d399;
-    --accent-strong: #10b981;
-    --on-accent: #062018;
-    --font: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  }
-  * { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0;
-    font: 16px/1.6 var(--font);
-    color: var(--text);
-    background: var(--bg);
-  }
-  a { color: var(--accent); }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .wrap { max-width: 1024px; margin: 0 auto; padding: 0 20px; }
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="KyoShare: share text, photos, videos, and files between devices on the same local network. No cloud, no database, nothing stored."
+    />
+    <title>KyoShare: share files on your local network</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0a1512;
+        --panel: #101f19;
+        --panel-2: #152720;
+        --border: #1d332a;
+        --border-strong: #2b4a3c;
+        --text: #e9f4ee;
+        --text-soft: #c2d6cb;
+        --muted: #7e9a8c;
+        --accent: #34d399;
+        --accent-strong: #10b981;
+        --on-accent: #062018;
+        --font: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        font: 16px/1.6 var(--font);
+        color: var(--text);
+        background: var(--bg);
+      }
+      a {
+        color: var(--accent);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .wrap {
+        max-width: 1024px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
 
-  header {
-    border-bottom: 1px solid var(--border);
-    background: var(--panel);
-  }
-  .nav {
-    display: flex; align-items: center; gap: 18px;
-    padding: 14px 0; flex-wrap: wrap;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; }
-  .brand img { width: 34px; height: 34px; display: block; }
-  .nav-links { margin-left: auto; display: flex; gap: 18px; flex-wrap: wrap; }
-  .nav-links a { color: var(--text-soft); text-decoration: none; font-weight: 600; font-size: 15px; padding: 8px 2px; }
-  .nav-links a:hover { color: var(--accent); }
+      header {
+        border-bottom: 1px solid var(--border);
+        background: var(--panel);
+      }
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 14px 0;
+        flex-wrap: wrap;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 18px;
+        color: var(--text);
+        text-decoration: none;
+      }
+      .brand img {
+        width: 34px;
+        height: 34px;
+        display: block;
+      }
+      .nav-links {
+        margin-left: auto;
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+      .nav-links a {
+        color: var(--text-soft);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 15px;
+        padding: 8px 2px;
+      }
+      .nav-links a:hover {
+        color: var(--accent);
+      }
 
-  .hero { padding: 40px 0 8px; text-align: center; }
-  .hero img.banner { width: 100%; max-width: 880px; height: auto; display: block; margin: 0 auto; border-radius: 18px; }
-  .hero p.lede { color: var(--text-soft); max-width: 640px; margin: 22px auto 0; font-size: 18px; }
-  .badges { margin-top: 18px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-  .badges img { height: 20px; display: block; }
-  .cta { margin-top: 24px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  .btn {
-    display: inline-flex; align-items: center; min-height: 44px; padding: 10px 22px;
-    border-radius: 12px; border: 1px solid var(--border-strong);
-    font-weight: 700; text-decoration: none; color: var(--text); background: var(--panel-2);
-  }
-  .btn.primary { background: var(--accent-strong); border-color: transparent; color: var(--on-accent); }
-  .btn:hover { filter: brightness(1.08); }
+      .hero {
+        padding: 40px 0 8px;
+        text-align: center;
+      }
+      .hero img.banner {
+        width: 100%;
+        max-width: 880px;
+        height: auto;
+        display: block;
+        margin: 0 auto;
+        border-radius: 18px;
+      }
+      .hero p.lede {
+        color: var(--text-soft);
+        max-width: 640px;
+        margin: 22px auto 0;
+        font-size: 18px;
+      }
+      .badges {
+        margin-top: 18px;
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .badges img {
+        height: 20px;
+        display: block;
+      }
+      .cta {
+        margin-top: 24px;
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 10px 22px;
+        border-radius: 12px;
+        border: 1px solid var(--border-strong);
+        font-weight: 700;
+        text-decoration: none;
+        color: var(--text);
+        background: var(--panel-2);
+      }
+      .btn.primary {
+        background: var(--accent-strong);
+        border-color: transparent;
+        color: var(--on-accent);
+      }
+      .btn:hover {
+        filter: brightness(1.08);
+      }
 
-  section { padding: 40px 0 8px; }
-  h2 { font-size: 28px; margin: 0 0 6px; letter-spacing: -.3px; }
-  .section-sub { color: var(--muted); margin: 0 0 22px; max-width: 640px; }
+      section {
+        padding: 40px 0 8px;
+      }
+      h2 {
+        font-size: 28px;
+        margin: 0 0 6px;
+        letter-spacing: -0.3px;
+      }
+      .section-sub {
+        color: var(--muted);
+        margin: 0 0 22px;
+        max-width: 640px;
+      }
 
-  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
-  .feature {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
-  }
-  .feature h3 { margin: 0 0 6px; font-size: 17px; }
-  .feature h3 .tick { color: var(--accent); margin-right: 8px; }
-  .feature p { margin: 0; color: var(--text-soft); font-size: 15px; }
+      .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 14px;
+      }
+      .feature {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+      }
+      .feature h3 {
+        margin: 0 0 6px;
+        font-size: 17px;
+      }
+      .feature h3 .tick {
+        color: var(--accent);
+        margin-right: 8px;
+      }
+      .feature p {
+        margin: 0;
+        color: var(--text-soft);
+        font-size: 15px;
+      }
 
-  .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
-  .way { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
-  .way h3 { margin: 0 0 8px; font-size: 19px; }
-  .way p { color: var(--text-soft); margin: 0 0 12px; font-size: 15px; }
-  .way pre {
-    margin: 0; background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
-    padding: 12px 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.5; color: var(--text);
-  }
+      .ways {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 14px;
+      }
+      .way {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 22px;
+      }
+      .way h3 {
+        margin: 0 0 8px;
+        font-size: 19px;
+      }
+      .way p {
+        color: var(--text-soft);
+        margin: 0 0 12px;
+        font-size: 15px;
+      }
+      .way pre {
+        margin: 0;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 14px;
+        overflow-x: auto;
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: var(--text);
+      }
 
-  .note {
-    margin-top: 28px; border: 1px solid var(--border-strong); border-radius: 16px;
-    background: var(--panel-2); padding: 18px 22px; color: var(--text-soft); font-size: 15px;
-  }
-  .note strong { color: var(--text); }
+      .note {
+        margin-top: 28px;
+        border: 1px solid var(--border-strong);
+        border-radius: 16px;
+        background: var(--panel-2);
+        padding: 18px 22px;
+        color: var(--text-soft);
+        font-size: 15px;
+      }
+      .note strong {
+        color: var(--text);
+      }
 
-  footer {
-    margin-top: 56px; border-top: 1px solid var(--border); background: var(--panel);
-    padding: 26px 0 34px; color: var(--muted); font-size: 14px;
-  }
-  .foot { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
-  .foot .brand { font-size: 15px; }
-  .foot nav { margin-left: auto; display: flex; gap: 18px; flex-wrap: wrap; }
-  .foot a { color: var(--muted); text-decoration: none; padding: 6px 2px; }
-  .foot a:hover { color: var(--accent); }
+      footer {
+        margin-top: 56px;
+        border-top: 1px solid var(--border);
+        background: var(--panel);
+        padding: 26px 0 34px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .foot {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .foot .brand {
+        font-size: 15px;
+      }
+      .foot nav {
+        margin-left: auto;
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+      .foot a {
+        color: var(--muted);
+        text-decoration: none;
+        padding: 6px 2px;
+      }
+      .foot a:hover {
+        color: var(--accent);
+      }
 
-  /* Example mock of the web app (public/): non-interactive illustration. */
-  .mock {
-    pointer-events: none; margin: 0;
-    display: grid; grid-template-columns: 220px minmax(0, 1fr);
-    border: 1px solid var(--border-strong); border-radius: 18px; overflow: hidden;
-    background: var(--panel); text-align: left;
-  }
-  .mock-side { border-right: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-  .mock-brand { display: flex; align-items: center; gap: 9px; font-weight: 700; }
-  .mock-brand img { width: 26px; height: 26px; display: block; }
-  .mock-status { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--border); border-radius: 999px; padding: 5px 11px; font-size: 12.5px; color: var(--text-soft); width: max-content; }
-  .mock-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
-  .mock-users { display: flex; flex-direction: column; gap: 3px; font-size: 14px; color: var(--text-soft); }
-  .mock-user { display: flex; align-items: center; gap: 9px; padding: 7px 9px; border-radius: 10px; }
-  .mock-user.me { background: var(--panel-2); color: var(--text); }
-  .mock-avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--panel-2); border: 1px solid var(--border); color: var(--accent); font-size: 12px; font-weight: 700; flex: 0 0 auto; }
-  .mock-main { display: flex; flex-direction: column; min-width: 0; }
-  .mock-head { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; gap: 8px; align-items: center; color: var(--text-soft); font-size: 14px; }
-  .mock-chat { padding: 18px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; background: var(--bg); }
-  .mock-msg { max-width: 75%; border-radius: 14px; padding: 9px 13px; font-size: 14.5px; line-height: 1.45; }
-  .mock-msg.in { align-self: flex-start; background: var(--panel-2); color: var(--text); border-bottom-left-radius: 4px; }
-  .mock-msg.out { align-self: flex-end; background: var(--accent-strong); color: var(--on-accent); border-bottom-right-radius: 4px; }
-  .mock-msg .from { display: block; font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 2px; }
-  .mock-file { display: flex; flex-direction: column; gap: 7px; }
-  .mock-filebar { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; }
-  .mock-filebar i { display: block; height: 100%; width: 72%; background: var(--accent); }
-  .mock-composer { display: flex; gap: 8px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--border); background: var(--panel); }
-  .mock-chip { border: 1px solid var(--border-strong); border-radius: 999px; padding: 6px 12px; font-size: 13px; color: var(--text-soft); white-space: nowrap; }
-  .mock-input { flex: 1; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-2); color: var(--muted); padding: 9px 12px; font-size: 14px; min-width: 0; overflow: hidden; white-space: nowrap; }
-  .mock-send { background: var(--accent-strong); color: var(--on-accent); border-radius: 12px; padding: 9px 14px; font-weight: 700; font-size: 14px; white-space: nowrap; }
-  .mock-caption { color: var(--muted); font-size: 14px; margin-top: 12px; text-align: center; }
-  @media (max-width: 640px) {
-    .mock { grid-template-columns: minmax(0, 1fr); }
-    .mock-side { display: none; }
-  }
+      /* Example mock of the web app (public/): non-interactive illustration. */
+      .mock {
+        pointer-events: none;
+        margin: 0;
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        border: 1px solid var(--border-strong);
+        border-radius: 18px;
+        overflow: hidden;
+        background: var(--panel);
+        text-align: left;
+      }
+      .mock-side {
+        border-right: 1px solid var(--border);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .mock-brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-weight: 700;
+      }
+      .mock-brand img {
+        width: 26px;
+        height: 26px;
+        display: block;
+      }
+      .mock-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 5px 11px;
+        font-size: 12.5px;
+        color: var(--text-soft);
+        width: max-content;
+      }
+      .mock-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex: 0 0 auto;
+      }
+      .mock-users {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        font-size: 14px;
+        color: var(--text-soft);
+      }
+      .mock-user {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 7px 9px;
+        border-radius: 10px;
+      }
+      .mock-user.me {
+        background: var(--panel-2);
+        color: var(--text);
+      }
+      .mock-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+        flex: 0 0 auto;
+      }
+      .mock-main {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .mock-head {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        color: var(--text-soft);
+        font-size: 14px;
+      }
+      .mock-chat {
+        padding: 18px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex: 1;
+        background: var(--bg);
+      }
+      .mock-msg {
+        max-width: 75%;
+        border-radius: 14px;
+        padding: 9px 13px;
+        font-size: 14.5px;
+        line-height: 1.45;
+      }
+      .mock-msg.in {
+        align-self: flex-start;
+        background: var(--panel-2);
+        color: var(--text);
+        border-bottom-left-radius: 4px;
+      }
+      .mock-msg.out {
+        align-self: flex-end;
+        background: var(--accent-strong);
+        color: var(--on-accent);
+        border-bottom-right-radius: 4px;
+      }
+      .mock-msg .from {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--accent);
+        margin-bottom: 2px;
+      }
+      .mock-file {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .mock-filebar {
+        height: 6px;
+        border-radius: 999px;
+        background: var(--border);
+        overflow: hidden;
+      }
+      .mock-filebar i {
+        display: block;
+        height: 100%;
+        width: 72%;
+        background: var(--accent);
+      }
+      .mock-composer {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 12px 14px;
+        border-top: 1px solid var(--border);
+        background: var(--panel);
+      }
+      .mock-chip {
+        border: 1px solid var(--border-strong);
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 13px;
+        color: var(--text-soft);
+        white-space: nowrap;
+      }
+      .mock-input {
+        flex: 1;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--panel-2);
+        color: var(--muted);
+        padding: 9px 12px;
+        font-size: 14px;
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      .mock-send {
+        background: var(--accent-strong);
+        color: var(--on-accent);
+        border-radius: 12px;
+        padding: 9px 14px;
+        font-weight: 700;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+      .mock-caption {
+        color: var(--muted);
+        font-size: 14px;
+        margin-top: 12px;
+        text-align: center;
+      }
+      @media (max-width: 640px) {
+        .mock {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .mock-side {
+          display: none;
+        }
+      }
 
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { transition-duration: .01ms !important; }
-  }
-</style>
-</head>
-<body>
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap nav">
+        <a class="brand" href="#top">
+          <img src="assets/logo.svg" alt="" width="34" height="34" draggable="false" />
+          <span>KyoShare</span>
+        </a>
+        <nav class="nav-links" aria-label="Page sections">
+          <a href="#features">Features</a>
+          <a href="#example">Example</a>
+          <a href="#download">Download</a>
+          <a href="https://github.com/erezeth/LocalShare">GitHub</a>
+        </nav>
+      </div>
+    </header>
 
-<header>
-  <div class="wrap nav">
-    <a class="brand" href="#top">
-      <img src="assets/logo.svg" alt="" width="34" height="34" />
-      <span>KyoShare</span>
-    </a>
-    <nav class="nav-links" aria-label="Page sections">
-      <a href="#features">Features</a>
-      <a href="#example">Example</a>
-      <a href="#download">Download</a>
-      <a href="https://github.com/erezeth/LocalShare">GitHub</a>
-    </nav>
-  </div>
-</header>
-
-<main id="top">
-  <div class="wrap hero">
-    <img class="banner" src="assets/banner.svg" alt="KyoShare: share text, photos, and files on your LAN" width="1200" height="400" />
-    <p class="lede">Send text, photos, videos, and files to another device on the same WiFi, straight from the browser. Nothing is uploaded, stored, or sent to a cloud: everything is relayed in memory and gone when the sender closes the tab.</p>
-    <div class="badges">
-      <a href="https://github.com/erezeth/LocalShare/actions/workflows/ci.yml"><img src="https://github.com/erezeth/LocalShare/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
-      <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPLv3" /></a>
-      <img src="https://img.shields.io/badge/platform-Windows-lightgrey.svg" alt="Platform: Windows" />
-    </div>
-    <div class="cta">
-      <a class="btn primary" href="https://github.com/erezeth/LocalShare/releases">Download for Windows</a>
-      <a class="btn" href="https://github.com/erezeth/LocalShare#native-rust-portable-app-windows">How it works</a>
-    </div>
-  </div>
-
-  <section id="features">
-    <div class="wrap">
-      <h2>What it does</h2>
-      <p class="section-sub">One sender, one or more receivers on the same network. Chat can be broadcast or aimed at a single device; files go only to the recipients picked at the start.</p>
-      <div class="features">
-        <div class="feature">
-          <h3><span class="tick" aria-hidden="true">✓</span>Scan and join</h3>
-          <p>The desktop app shows a QR code with the join URL and token built in. Scan it with a phone camera and you are in, nothing to type. A rotating 4-digit join code covers devices that open the address manually.</p>
+    <main id="top">
+      <div class="wrap hero">
+        <img
+          class="banner"
+          src="assets/banner.svg"
+          alt="KyoShare: share text, photos, and files on your LAN"
+          width="1200"
+          height="400"
+          draggable="false"
+        />
+        <p class="lede">
+          Send text, photos, videos, and files to another device on the same WiFi, straight from the
+          browser. Nothing is uploaded, stored, or sent to a cloud: everything is relayed in memory
+          and gone when the sender closes the tab.
+        </p>
+        <div class="badges">
+          <a href="https://github.com/erezeth/LocalShare/actions/workflows/ci.yml"
+            ><img
+              src="https://github.com/erezeth/LocalShare/actions/workflows/ci.yml/badge.svg"
+              alt="CI status"
+          /></a>
+          <a href="LICENSE"
+            ><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPLv3"
+          /></a>
+          <img
+            src="https://img.shields.io/badge/platform-Windows-lightgrey.svg"
+            alt="Platform: Windows"
+          />
         </div>
-        <div class="feature">
-          <h3><span class="tick" aria-hidden="true">✓</span>Targeted chat and files</h3>
-          <p>Pick "Everyone" to broadcast, or select one online device. File transfers are checked byte by byte against what the sender declared, and only the chosen recipients receive them.</p>
-        </div>
-        <div class="feature">
-          <h3><span class="tick" aria-hidden="true">✓</span>Nothing is kept</h3>
-          <p>No accounts, no database, no uploads to disk. Messages and files exist only in memory while a transfer runs, then they are gone.</p>
-        </div>
-        <div class="feature">
-          <h3><span class="tick" aria-hidden="true">✓</span>Portable Windows app</h3>
-          <p>One 6 MB executable with a small native launcher window: start the server, scan the QR, minimize to tray. No Node.js install needed on the host machine.</p>
-        </div>
-        <div class="feature">
-          <h3><span class="tick" aria-hidden="true">✓</span>Guardrails built in</h3>
-          <p>Token-protected connections, strict message validation, origin checks, and rate limits on chat, files, auth attempts, and QR requests.</p>
-        </div>
-        <div class="feature">
-          <h3><span class="tick" aria-hidden="true">✓</span>Lightweight page</h3>
-          <p>One HTML file and one script, system fonts, inline SVG icons, no frameworks and no external requests. It loads fast even on an older phone.</p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/erezeth/LocalShare/releases"
+            >Download for Windows</a
+          >
+          <a
+            class="btn"
+            href="https://github.com/erezeth/LocalShare#native-rust-portable-app-windows"
+            >How it works</a
+          >
         </div>
       </div>
-      <div class="note">
-        <strong>Trusted networks only.</strong> The desktop build is plain HTTP on the LAN (no TLS), and the server can read everything it relays, so run it on a WiFi network you trust and protect it with the access token shown in the app.
-      </div>
-    </div>
-  </section>
 
-  <section id="example">
-    <div class="wrap">
-      <h2>See it in use</h2>
-      <p class="section-sub">This is the web interface from <code>public/</code>, served by the same binary as the desktop launcher in <code>src/main.rs</code>. Open its address on any phone or computer browser on the same WiFi and this is what you get.</p>
-      <figure class="mock" aria-hidden="true">
-        <div class="mock-side">
-          <div class="mock-brand"><img src="assets/logo.svg" alt="" width="26" height="26" />KyoShare</div>
-          <div class="mock-status"><span class="mock-dot"></span>Online</div>
-          <div class="mock-users">
-            <div class="mock-user me"><span class="mock-avatar">Y</span>You</div>
-            <div class="mock-user"><span class="mock-avatar">S</span>Sara</div>
-            <div class="mock-user"><span class="mock-avatar">T</span>Tom</div>
+      <section id="features">
+        <div class="wrap">
+          <h2>What it does</h2>
+          <p class="section-sub">
+            One sender, one or more receivers on the same network. Chat can be broadcast or aimed at
+            a single device; files go only to the recipients picked at the start.
+          </p>
+          <div class="features">
+            <div class="feature">
+              <h3><span class="tick" aria-hidden="true">✓</span>Scan and join</h3>
+              <p>
+                The desktop app shows a QR code with the join URL and token built in. Scan it with a
+                phone camera and you are in, nothing to type. A rotating 4-digit join code covers
+                devices that open the address manually.
+              </p>
+            </div>
+            <div class="feature">
+              <h3><span class="tick" aria-hidden="true">✓</span>Targeted chat and files</h3>
+              <p>
+                Pick "Everyone" to broadcast, or select one online device. File transfers are
+                checked byte by byte against what the sender declared, and only the chosen
+                recipients receive them.
+              </p>
+            </div>
+            <div class="feature">
+              <h3><span class="tick" aria-hidden="true">✓</span>Nothing is kept</h3>
+              <p>
+                No accounts, no database, no uploads to disk. Messages and files exist only in
+                memory while a transfer runs, then they are gone.
+              </p>
+            </div>
+            <div class="feature">
+              <h3><span class="tick" aria-hidden="true">✓</span>Portable Windows app</h3>
+              <p>
+                One 6 MB executable with a small native launcher window: start the server, scan the
+                QR, minimize to tray. No Node.js install needed on the host machine.
+              </p>
+            </div>
+            <div class="feature">
+              <h3><span class="tick" aria-hidden="true">✓</span>Guardrails built in</h3>
+              <p>
+                Token-protected connections, strict message validation, origin checks, and rate
+                limits on chat, files, auth attempts, and QR requests.
+              </p>
+            </div>
+            <div class="feature">
+              <h3><span class="tick" aria-hidden="true">✓</span>Lightweight page</h3>
+              <p>
+                One HTML file and one script, system fonts, inline SVG icons, no frameworks and no
+                external requests. It loads fast even on an older phone.
+              </p>
+            </div>
+          </div>
+          <div class="note">
+            <strong>Trusted networks only.</strong> The desktop build is plain HTTP on the LAN (no
+            TLS), and the server can read everything it relays, so run it on a WiFi network you
+            trust and protect it with the access token shown in the app.
           </div>
         </div>
-        <div class="mock-main">
-          <div class="mock-head"><span class="mock-dot"></span>Everyone · 3 online</div>
-          <div class="mock-chat">
-            <div class="mock-msg in"><span class="from">Sara</span>Just got back from the trip, sending the photos now</div>
-            <div class="mock-msg in mock-file"><span class="from">Sara</span>beach-sunset.jpg · 2.4 MB<div class="mock-filebar"><i></i></div></div>
-            <div class="mock-msg out">Got it, downloading on my laptop too</div>
-            <div class="mock-msg in"><span class="from">Tom</span>That one came out great</div>
-          </div>
-          <div class="mock-composer">
-            <span class="mock-chip">Everyone</span>
-            <span class="mock-input">Type a message…</span>
-            <span class="mock-send">Send</span>
-          </div>
-        </div>
-      </figure>
-      <p class="mock-caption">Example interface, illustrative only. The real page works over WebSocket between your devices on the same LAN.</p>
-    </div>
-  </section>
+      </section>
 
-  <section id="download">
-    <div class="wrap">
-      <h2>Run it two ways</h2>
-      <p class="section-sub">The portable Windows app is the fast path. The Node.js server does the same job for anyone who prefers to run it from a terminal.</p>
-      <div class="ways">
-        <div class="way">
-          <h3>Portable app (Windows)</h3>
-          <p>Download `kyo-share.exe` from Releases, double-click it, press Start Server, and scan the QR code with your phone.</p>
+      <section id="example">
+        <div class="wrap">
+          <h2>See it in use</h2>
+          <p class="section-sub">
+            This is the web interface from <code>public/</code>, served by the same binary as the
+            desktop launcher in <code>src/main.rs</code>. Open its address on any phone or computer
+            browser on the same WiFi and this is what you get.
+          </p>
+          <figure class="mock" aria-hidden="true">
+            <div class="mock-side">
+              <div class="mock-brand">
+                <img
+                  src="assets/logo.svg"
+                  alt=""
+                  width="26"
+                  height="26"
+                  draggable="false"
+                />KyoShare
+              </div>
+              <div class="mock-status"><span class="mock-dot"></span>Online</div>
+              <div class="mock-users">
+                <div class="mock-user me"><span class="mock-avatar">Y</span>You</div>
+                <div class="mock-user"><span class="mock-avatar">S</span>Sara</div>
+                <div class="mock-user"><span class="mock-avatar">T</span>Tom</div>
+              </div>
+            </div>
+            <div class="mock-main">
+              <div class="mock-head"><span class="mock-dot"></span>Everyone · 3 online</div>
+              <div class="mock-chat">
+                <div class="mock-msg in">
+                  <span class="from">Sara</span>Just got back from the trip, sending the photos now
+                </div>
+                <div class="mock-msg in mock-file">
+                  <span class="from">Sara</span>beach-sunset.jpg · 2.4 MB
+                  <div class="mock-filebar"><i></i></div>
+                </div>
+                <div class="mock-msg out">Got it, downloading on my laptop too</div>
+                <div class="mock-msg in"><span class="from">Tom</span>That one came out great</div>
+              </div>
+              <div class="mock-composer">
+                <span class="mock-chip">Everyone</span>
+                <span class="mock-input">Type a message…</span>
+                <span class="mock-send">Send</span>
+              </div>
+            </div>
+          </figure>
+          <p class="mock-caption">
+            Example interface, illustrative only. The real page works over WebSocket between your
+            devices on the same LAN.
+          </p>
         </div>
-        <div class="way">
-          <h3>From source</h3>
-          <p>Build it yourself with Rust, or run the Node version:</p>
-          <pre>cargo build --release
+      </section>
+
+      <section id="download">
+        <div class="wrap">
+          <h2>Run it two ways</h2>
+          <p class="section-sub">
+            The portable Windows app is the fast path. The Node.js server does the same job for
+            anyone who prefers to run it from a terminal.
+          </p>
+          <div class="ways">
+            <div class="way">
+              <h3>Portable app (Windows)</h3>
+              <p>
+                Download `kyo-share.exe` from Releases, double-click it, press Start Server, and
+                scan the QR code with your phone.
+              </p>
+            </div>
+            <div class="way">
+              <h3>From source</h3>
+              <p>Build it yourself with Rust, or run the Node version:</p>
+              <pre>
+cargo build --release
 # then copy target\release\kyo-share.exe
 # or, Node version:
 pnpm install &amp;&amp; pnpm start</pre>
+            </div>
+          </div>
         </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap foot">
+        <a class="brand" href="#top">
+          <img src="assets/logo.svg" alt="" width="26" height="26" />
+          <span>KyoShare</span>
+        </a>
+        <span>Released under the GPLv3 license by Erezeth.</span>
+        <nav aria-label="Footer">
+          <a href="https://github.com/erezeth/LocalShare">Source code</a>
+          <a href="https://github.com/erezeth/LocalShare/releases">Releases</a>
+          <a href="LICENSE">License</a>
+        </nav>
       </div>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="wrap foot">
-    <a class="brand" href="#top">
-      <img src="assets/logo.svg" alt="" width="26" height="26" />
-      <span>KyoShare</span>
-    </a>
-    <span>Released under the GPLv3 license by Erezeth.</span>
-    <nav aria-label="Footer">
-      <a href="https://github.com/erezeth/LocalShare">Source code</a>
-      <a href="https://github.com/erezeth/LocalShare/releases">Releases</a>
-      <a href="LICENSE">License</a>
-    </nav>
-  </div>
-</footer>
-
-</body>
+    </footer>
+  </body>
 </html>

@@ -1,6 +1,6 @@
 # Release notes
 
-## 2.0.0: Rust portable rewrite, renamed to KyoShare
+## 2.0.1: Rust portable rewrite, renamed to KyoShare
 
 ### Added
 
@@ -97,8 +97,15 @@
   from processing restore commands reliably.
 - Dead code removed (`Registry::add`, `Transfers::is_empty`/`clear`/
   `sweep_at`); clippy is clean.
-- Release workflow `cargo build --locked` now passes: `Cargo.lock` synced
-  to the 2.0.0 package version in `Cargo.toml` (one-line lock update).
+- Release workflow `cargo build --locked` passes: `Cargo.lock` kept in
+  sync with the package version in `Cargo.toml` (regenerate with
+  `cargo update -w` after every version bump, commit both files).
+- The sidebar brand-mark frame is removed entirely (background, radius,
+  and border), so the logo sits plain and larger (36px, matching the
+  two-line brand text beside it); all images also get `border: 0`.
+- Web app logos (and the QR image) are no longer draggable: `draggable=
+  "false"` on the images plus `-webkit-user-drag: none` in CSS for
+  Chrome/Safari.
 - Pre-commit cleanup: fixed a stale `createLocalShareServer` import in
   `test-support/helpers.js` left over from the KyoShare rename (Node tests
   would have failed on it), and updated the integration test's stale
