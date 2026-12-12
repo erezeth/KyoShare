@@ -1452,5 +1452,17 @@
   });
   window.addEventListener('focus', resetUnread);
 
+  // First WS attempt can be rejected pre-open on iPhone (Local Network
+  // permission granted only after interaction, close 1006). Any tap is a
+  // user gesture after which a retry can succeed, so don't sit out the
+  // reconnect backoff (up to 15s) showing Offline.
+  document.addEventListener('pointerdown', () => {
+    if (authBlocked) return;
+    if (!ws || ws.readyState > WebSocket.OPEN) {
+      reconnectAttempt = 0;
+      connect();
+    }
+  });
+
   void boot();
 })();

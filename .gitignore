@@ -4,4 +4,4 @@ coverage/
 *.log
 .opencode/
 target/
-.superpowers/
+docs/
