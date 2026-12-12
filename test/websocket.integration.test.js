@@ -18,7 +18,7 @@ test('HTTP routes require a token for QR and serve security headers', async (t) 
   assert.equal(indexResponse.status, 200);
   const html = await indexResponse.text();
   assert.match(html, /<script src="\/app\.js" defer><\/script>/);
-  assert.match(html, /id="themeBtn"/);
+  assert.match(html, /class="icon-btn reconnect-btn"/);
   assert.match(indexResponse.headers.get('content-security-policy'), /script-src 'self'/);
   assert.equal(indexResponse.headers.get('x-content-type-options'), 'nosniff');
 
@@ -26,7 +26,7 @@ test('HTTP routes require a token for QR and serve security headers', async (t) 
   assert.equal(appResponse.status, 200);
   const appScript = await appResponse.text();
   assert.match(appScript, /socket\.binaryType = 'arraybuffer'/);
-  assert.match(appScript, /ls_theme/);
+  assert.match(appScript, /querySelectorAll\('\.reconnect-btn'\)/);
   assert.doesNotMatch(appScript, /\.innerHTML\s*=/);
 
   const healthResponse = await fetch(`${server.baseUrl}/healthz`);
