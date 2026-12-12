@@ -59,7 +59,31 @@ server.js ──► src/create-server.js
 - Node.js **18.17+**
 - All devices on the same WiFi / LAN, or a reachable reverse proxy
 
-## Quick start
+## Native Rust portable app (Windows)
+
+A single portable executable with a native GUI launcher — no Node.js install needed on the host machine:
+
+```powershell
+cargo build --release
+# copy this one file anywhere:
+target\release\local-share.exe
+```
+
+1. Double-click `local-share.exe` — a small window opens.
+2. Click **▶ Mulai Server**. The window shows the join URL, access token, and a QR code.
+3. Scan the QR (or open the URL) on a phone/other device on the same WiFi/LAN. Chat and file transfer work exactly as in the web app; the port is `3000`.
+4. Click **■ Berhenti** (or close the window) to stop.
+
+Notes:
+
+- Windows Firewall may prompt on first start — allow access on private networks only.
+- A fresh access token is generated on every Start and shown in the window. To use a stable one, set `ACCESS_TOKEN` (minimum 16 characters) before launching: `$env:ACCESS_TOKEN = "..."; .\local-share.exe`.
+- Inside the web app, the existing QR button still works (`GET /qr`).
+- Plain HTTP on the LAN (no TLS in this build) — only use on a trusted network.
+
+The Rust server (`src/server.rs`) is a port of the Node implementation below and keeps the same WebSocket protocol, so the existing web client (`public/`) works unchanged. The Node version remains in the repo as reference/fallback.
+
+## Quick start (Node version)
 
 ```bash
 pnpm install

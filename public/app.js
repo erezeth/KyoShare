@@ -762,6 +762,11 @@
         addStatus('⚠️ Origin koneksi ditolak oleh server.', 'warn');
       } else if (event.code === 4429) {
         addStatus('⚠️ Terlalu banyak percobaan. Coba lagi sebentar lagi.', 'warn');
+      } else if (event.code === 1006) {
+        addStatus(
+          '⚠️ Koneksi ditolak sebelum terbuka (1006). iPhone: izinkan Settings → Privasi & Keamanan → Jaringan Lokal untuk Safari/WebKit, satu WiFi (bukan Guest), firewall PC izinkan aplikasi ini.',
+          'warn'
+        );
       }
 
       if (everConnected) addStatus('🔌 Terputus, menyambung ulang...', 'warn');
