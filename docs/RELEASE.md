@@ -104,7 +104,7 @@
   and border), so the logo sits plain and larger (36px, matching the
   two-line brand text beside it); all images also get `border: 0`.
 - Web app logos (and the QR image) are no longer draggable: `draggable=
-  "false"` on the images plus `-webkit-user-drag: none` in CSS for
+"false"` on the images plus `-webkit-user-drag: none` in CSS for
   Chrome/Safari.
 - Pre-commit cleanup: fixed a stale `createLocalShareServer` import in
   `test-support/helpers.js` left over from the KyoShare rename (Node tests
