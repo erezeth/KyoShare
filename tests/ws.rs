@@ -11,13 +11,22 @@ use tokio_tungstenite::tungstenite::Message;
 const TOKEN: &str = "test-token-0123456789";
 
 async fn start_server() -> (u16, tokio::sync::watch::Sender<bool>) {
+    let (port, tx, _status) = start_server_with_status().await;
+    (port, tx)
+}
+
+async fn start_server_with_status() -> (
+    u16,
+    tokio::sync::watch::Sender<bool>,
+    Arc<Mutex<ServerStatus>>,
+) {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let port = listener.local_addr().unwrap().port();
     let status = Arc::new(Mutex::new(ServerStatus::default()));
     let (tx, rx) = tokio::sync::watch::channel(false);
-    tokio::spawn(serve(listener, TOKEN.into(), status, rx, 0));
+    tokio::spawn(serve(listener, TOKEN.into(), status.clone(), rx, 0));
     tokio::time::sleep(Duration::from_millis(100)).await;
-    (port, tx)
+    (port, tx, status)
 }
 
 type Ws = tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<TcpStream>>;
@@ -118,6 +127,45 @@ async fn safari_style_raw_handshake_accepted() {
     assert!(
         resp.starts_with("HTTP/1.1 101"),
         "expected 101 upgrade, got: {resp}"
+    );
+}
+
+#[tokio::test]
+async fn join_code_authenticates_ws_and_qr() {
+    let (port, _tx, status) = start_server_with_status().await;
+    let code = status.lock().unwrap().join_code.clone();
+    assert_eq!(code.len(), 4, "join code must be 4 digits: {code:?}");
+    assert!(
+        code.chars().all(|c| c.is_ascii_digit()),
+        "join code digits only: {code:?}"
+    );
+
+    // wrong code rejected
+    let mut bad = connect(port).await;
+    let wrong = format!("{:04}", (code.parse::<u32>().unwrap() + 1) % 10000);
+    send(&mut bad, json!({"type":"auth","token":wrong})).await;
+    let e = read_until(&mut bad, "auth-error").await;
+    assert_eq!(e["code"], "AUTH_FAILED");
+
+    // correct code authenticates WS (device opened IP manually, no QR token)
+    let mut c = connect(port).await;
+    send(&mut c, json!({"type":"auth","token":code})).await;
+    read_until(&mut c, "auth-ok").await;
+
+    // /qr also accepts the code and still returns the full-token URL
+    let mut s = TcpStream::connect(format!("127.0.0.1:{port}"))
+        .await
+        .unwrap();
+    let req = format!(
+        "GET /qr HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nX-Access-Token: {code}\r\nConnection: close\r\n\r\n"
+    );
+    s.write_all(req.as_bytes()).await.unwrap();
+    let mut buf = String::new();
+    s.read_to_string(&mut buf).await.unwrap();
+    assert!(buf.contains("200"), "qr with code: {buf}");
+    assert!(
+        buf.contains(&format!("?token={TOKEN}")),
+        "qr url must contain full token: {buf}"
     );
 }
 

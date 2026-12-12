@@ -775,10 +775,15 @@ pub struct ServerStatus {
     pub token: String,
     pub error: String,
     pub run_id: u64,
+    pub join_code: String,
 }
 
 struct Inner {
     token: String,
+    // shortcut: 4-digit join code accepted instead of the full token (typed by hand
+    // on phones opened by IP). It rotates every serve() run and auth attempts are
+    // rate-limited (30/min/IP). Upgrade = code expiry + a separate stricter limit.
+    join_code: String,
     registry: StdMutex<Registry>,
     senders: StdMutex<HashMap<String, mpsc::UnboundedSender<WsMsg>>>,
     authorized: StdMutex<HashSet<String>>,
@@ -827,8 +832,16 @@ pub async fn serve(
     mut shutdown: watch::Receiver<bool>,
     run_id: u64,
 ) -> Result<(), String> {
+    let join_code = {
+        use rand::RngCore;
+        let mut b = [0u8; 2];
+        rand::rng().fill_bytes(&mut b);
+        format!("{:04}", u16::from_be_bytes(b) % 10_000)
+    };
+    let join_code_status = join_code.clone();
     let inner = Arc::new(Inner {
         token,
+        join_code,
         registry: StdMutex::new(Registry::new()),
         senders: StdMutex::new(HashMap::new()),
         authorized: StdMutex::new(HashSet::new()),
@@ -900,6 +913,7 @@ pub async fn serve(
         let mut st = status.lock().unwrap();
         if st.run_id == run_id {
             st.running = true;
+            st.join_code = join_code_status;
         }
     }
     let res = axum::serve(
@@ -995,7 +1009,9 @@ async fn qr(
         return r;
     }
     let tok = extract_token(&headers, &q);
-    if tok.is_empty() || !safe_token_equal(&tok, &inner.token) {
+    if tok.is_empty()
+        || (!safe_token_equal(&tok, &inner.token) && !safe_token_equal(&tok, &inner.join_code))
+    {
         let mut r = json_resp(
             StatusCode::UNAUTHORIZED,
             json!({"error":"unauthorized","message":"A valid access token is required"}),
@@ -1281,7 +1297,9 @@ async fn handle_socket(socket: WebSocket, inner: Arc<Inner>, ip: String, origin_
                         break;
                     }
                     let provided = message["token"].as_str().unwrap_or("");
-                    if !safe_token_equal(provided, &inner.token) {
+                    if !safe_token_equal(provided, &inner.token)
+                        && !safe_token_equal(provided, &inner.join_code)
+                    {
                         let _ = tx.send(WsMsg::Text(json!({"type":"auth-error","code":"AUTH_FAILED","message":"Invalid access token"}).to_string().into()));
                         let _ = tx.send(WsMsg::Close(Some(CloseFrame {
                             code: 4401,

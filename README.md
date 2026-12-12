@@ -70,8 +70,8 @@ target\release\local-share.exe
 ```
 
 1. Double-click `local-share.exe` — a small window opens.
-2. Click **▶ Mulai Server**. The window shows the join URL, access token, and a QR code.
-3. Scan the QR (or open the URL) on a phone/other device on the same WiFi/LAN. Chat and file transfer work exactly as in the web app; the port is `3000`.
+2. Click **▶ Mulai Server**. The window shows the join URL, access token, a 4-digit join code, and a QR code.
+3. Scan the QR (or open the URL) on a phone/other device on the same WiFi/LAN. Chat and file transfer work exactly as in the web app; the port is `3000`. A device that opened the IP manually can type the 4-digit join code into the token prompt instead of the long token; the code rotates on every Start.
 4. Click **■ Berhenti** (or close the window) to stop.
 
 Notes:

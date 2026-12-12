@@ -131,7 +131,7 @@ impl App {
 
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        let (running, clients, url, token, error) = {
+        let (running, clients, url, token, error, join_code) = {
             let st = self.status.lock().unwrap();
             (
                 st.running,
@@ -139,6 +139,7 @@ impl eframe::App for App {
                 st.url.clone(),
                 st.token.clone(),
                 st.error.clone(),
+                st.join_code.clone(),
             )
         };
         if self.starting && (running || !error.is_empty()) {
@@ -205,6 +206,8 @@ impl eframe::App for App {
                 }
                 ui.add_space(6.0);
                 ui.label(format!("Perangkat terhubung: {clients}"));
+                ui.heading(format!("Kode join: {join_code}"));
+                ui.small("Perangkat yang membuka IP secara manual cukup ketik 4 digit ini menggantikan token panjang.");
                 ui.label(format!("Token akses: {token}"));
                 if ui.button("Salin token").clicked() {
                     ctx.copy_text(token.clone());
