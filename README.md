@@ -1,6 +1,6 @@
 <p align="center">
   <img src="assets/banner.svg" alt="KyoShare: share text and files between devices on the same LAN" width="100%" />
-</p>
+
 
 # KyoShare
 
@@ -9,6 +9,7 @@ Share text, photos, videos, and files between devices on the same LAN over a Web
 [![CI](https://github.com/erezeth/KyoShare/actions/workflows/ci.yml/badge.svg)](https://github.com/erezeth/KyoShare/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/platform-Windows-lightgrey.svg)](#native-rust-portable-app-windows)
+</p>
 
 ## Features
 
