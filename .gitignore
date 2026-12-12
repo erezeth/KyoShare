@@ -4,5 +4,5 @@ coverage/
 *.log
 .opencode/
 target/
-docs/
+docs/superpowers
 AGENTS.md
