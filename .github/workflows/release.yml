@@ -52,7 +52,7 @@ jobs:
         shell: bash
         run: |
           gh release create "${{ inputs.tag }}" target/release/kyo-share.exe \
-            --title "${{ inputs.tag }}" \
+            --title "${{ inputs.tag }} KyoShare" \
             --notes-file docs/RELEASE.md \
             --target "${{ github.sha }}" || \
           gh release upload "${{ inputs.tag }}" target/release/kyo-share.exe --clobber
