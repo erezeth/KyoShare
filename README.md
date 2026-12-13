@@ -9,7 +9,7 @@ Share text, photos, videos, and files between devices on the same LAN over a Web
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/platform-Windows-lightgrey.svg)](#native-rust-portable-app-windows)
 
-**Preview page:** [preview.html](preview.html), a static project page in the repo root with an example-section mock of the web app. It is deployed to GitHub Pages by `.github/workflows/page.yml` on every push to `main` that touches it or `assets/`: https://erezeth.github.io/LocalShare/ (one-time setup: Settings → Pages → Source: GitHub Actions).
+**Preview page:** [preview.html](preview.html), a static project page in the repo root with a responsive hero, a mock of the web app beside the headline copy, a bento feature grid, and a three-step join guide. No frameworks, web fonts, or external requests (badges are local styled pills). It is deployed to GitHub Pages by `.github/workflows/page.yml` on every push to `main` that touches it or `assets/`: https://erezeth.github.io/LocalShare/ (one-time setup: Settings → Pages → Source: GitHub Actions).
 </div>
 
 ## Features
