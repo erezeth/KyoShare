@@ -953,7 +953,7 @@ async fn icon() -> Response {
         StatusCode::OK,
         "image/png",
         ICON_PNG.to_vec(),
-        "max-age=3600",
+        "no-cache",
     )
 }
 

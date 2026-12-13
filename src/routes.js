@@ -117,7 +117,11 @@ function createApp({ config, logger, getClientCount = () => 0 }) {
       maxAge: config.staticMaxAge,
       index: 'index.html',
       setHeaders(res, filePath) {
-        if (filePath.endsWith('index.html') || filePath.endsWith('app.js')) {
+        if (
+          filePath.endsWith('index.html') ||
+          filePath.endsWith('app.js') ||
+          filePath.endsWith('icon.png')
+        ) {
           res.setHeader('Cache-Control', 'no-cache');
         }
       },
