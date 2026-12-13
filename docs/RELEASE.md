@@ -12,11 +12,6 @@
   green branding (`#34d399` on `#0a1512`) from `assets/logo.svg` — an exe
   built from a dirty working tree could previously carry a different icon
   color until rebuilt.
-- **App icon no longer cached for an hour.** `/icon.png` was served with a
-  1-hour cache (`max-age=3600` in Rust, `staticMaxAge: '1h'` in Node) while
-  the page and script were `no-cache`, so browsers/phones kept showing an
-  old icon after it changed. The icon is now `no-cache` like the rest, and
-  its URL is versioned (`/icon.png?v=211`) to bypass already-cached copies.
 
 ### Changed
 
