@@ -16,7 +16,7 @@ Share text, photos, videos, and files between devices on the same LAN over a Web
 
 - Token-protected WebSocket and QR endpoint
 - Text chat, including **targeted chat** to one online device
-- Send photos, videos, and other files
+- Send photos and videos with inline previews (photos open a fullscreen preview on tap) and download buttons, plus other files
 - **Targeted file transfers** with per-recipient delivery; broadcast is still available
 - Transfer progress and connection status in the UI
 - Fresh green-themed **dark-only** interface, with a **Sambung Ulang** (reconnect) button that appears highlighted whenever the connection drops

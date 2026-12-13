@@ -36,6 +36,9 @@
   const qrModal = $('qrModal');
   const qrImg = $('qrImg');
   const qrUrl = $('qrUrl');
+  const photoLightbox = $('photoLightbox');
+  const photoLightboxImg = $('photoLightboxImg');
+  const photoLightboxDownload = $('photoLightboxDownload');
   const connStatus = $('connStatus');
   const connDot = $('connDot');
   const connLabel = $('connLabel');
@@ -47,6 +50,19 @@
   const recipientList = $('recipientList');
   const recipientAll = $('recipientAll');
   const toasts = $('toasts');
+
+  /* inline SVG icons (symbols defined in index.html) */
+  function makeIcon(symbolId) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'icon');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    const use = document.createElementNS(NS, 'use');
+    use.setAttribute('href', `#${symbolId}`);
+    svg.appendChild(use);
+    return svg;
+  }
 
   /* config */
   const MAX_MESSAGES = 200;
@@ -325,11 +341,17 @@
     appendMessage(wrapper);
   }
 
+  const STATUS_ICONS = {
+    warn: 'i-alert-triangle',
+    error: 'i-alert-circle',
+    ok: 'i-check-circle',
+  };
+
   function addStatus(text, kind = '') {
     const status = document.createElement('div');
     status.className = 'status' + (kind ? ` ${kind}` : '');
     status.setAttribute('role', 'status');
-    status.textContent = text;
+    status.append(makeIcon(STATUS_ICONS[kind] || 'i-alert-circle'), document.createTextNode(text));
     appendMessage(status);
     return status;
   }
@@ -349,20 +371,35 @@
       blobUrls.add(url);
     } catch (error) {
       logWarning('Unable to create a preview URL for the received file', error);
-      addStatus(`⚠️ Failed to display ${cleanDisplayName(name)}`, 'warn');
+      addStatus(`Failed to display ${cleanDisplayName(name)}`, 'warn');
       return;
     }
 
     const safeMimeType = safeMime(mime);
-    if (safeMimeType.startsWith('image/')) {
+    // Some senders ship an empty/generic MIME; fall back to the extension so photos/videos still preview.
+    const isImage =
+      safeMimeType.startsWith('image/') || /\.(jpe?g|png|gif|webp|avif|bmp)$/i.test(name);
+    const isVideo = safeMimeType.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(name);
+    if (isImage) {
       const image = document.createElement('img');
       image.src = url;
       image.loading = 'lazy';
       image.decoding = 'async';
       image.alt = cleanDisplayName(name);
       image.referrerPolicy = 'no-referrer';
-      wrapper.appendChild(image);
-    } else if (safeMimeType.startsWith('video/')) {
+      const previewLink = document.createElement('a');
+      previewLink.className = 'photo-preview-link';
+      previewLink.href = url;
+      previewLink.setAttribute('aria-label', `Preview ${cleanDisplayName(name)}`);
+      previewLink.appendChild(image);
+      previewLink.addEventListener('click', (event) => {
+        // Modifier/middle clicks fall through to the browser's own image viewer.
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        openPhotoPreview(url, name, blob.size);
+      });
+      wrapper.appendChild(previewLink);
+    } else if (isVideo) {
       const video = document.createElement('video');
       video.src = url;
       video.controls = true;
@@ -375,7 +412,23 @@
     link.href = url;
     link.download = cleanDisplayName(name);
     link.rel = 'noopener';
-    link.textContent = `⬇️ ${cleanDisplayName(name)} (${fmtSize(blob.size)})`;
+    if (isImage || isVideo) {
+      link.className = 'file-download-btn';
+      link.title = cleanDisplayName(name);
+      link.setAttribute('aria-label', `Download ${cleanDisplayName(name)} (${fmtSize(blob.size)})`);
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'file-download-name';
+      nameSpan.textContent = cleanDisplayName(name);
+      const labelSpan = document.createElement('span');
+      labelSpan.className = 'file-download-label';
+      labelSpan.append(makeIcon('i-download'), document.createTextNode('Download'));
+      link.append(nameSpan, labelSpan);
+    } else {
+      link.append(
+        makeIcon('i-download'),
+        document.createTextNode(` ${cleanDisplayName(name)} (${fmtSize(blob.size)})`)
+      );
+    }
     wrapper.appendChild(link);
 
     appendMessage(wrapper);
@@ -426,13 +479,21 @@
         bar.value = 100;
         wrapper.classList.add('ok');
         retry.hidden = true;
-        label.textContent = `✅ Selesai: ${prefix.replace(/^(Mengirim|Menerima) /, '')} (${fmtSize(size)})`;
+        label.replaceChildren(
+          makeIcon('i-check-circle'),
+          document.createTextNode(
+            `Selesai: ${prefix.replace(/^(Mengirim|Menerima) /, '')} (${fmtSize(size)})`
+          )
+        );
         setTimeout(() => transferViews.delete(key), 30000);
       },
       fail(reason, onRetry) {
         wrapper.classList.add('error');
         wrapper.classList.remove('ok');
-        label.textContent = `⚠️ ${prefix} failed: ${reason || 'cancelled'}`;
+        label.replaceChildren(
+          makeIcon('i-alert-triangle'),
+          document.createTextNode(`${prefix} failed: ${reason || 'cancelled'}`)
+        );
         if (onRetry) {
           retry.hidden = false;
           retry.onclick = () => {
@@ -488,7 +549,7 @@
 
   function requestGuest() {
     if (!authOk) {
-      addStatus('⚠️ Tunggu koneksi siap dulu...', 'warn');
+      addStatus('Tunggu koneksi siap dulu...', 'warn');
       return;
     }
     guestBtn.disabled = true;
@@ -638,7 +699,7 @@
     pingTimer = setInterval(() => {
       if (!ws || ws.readyState !== 1) return;
       if (Date.now() - lastMessageAt > 65000) {
-        addStatus('⚠️ Connection not responding, reconnecting...', 'warn');
+        addStatus('Connection not responding, reconnecting...', 'warn');
         try {
           ws.close();
         } catch (error) {
@@ -737,17 +798,17 @@
         return;
       }
       if (event.code === 4403) {
-        addStatus('⚠️ Origin koneksi ditolak oleh server.', 'warn');
+        addStatus('Origin koneksi ditolak oleh server.', 'warn');
       } else if (event.code === 4429) {
-        addStatus('⚠️ Too many attempts. Try again in a moment.', 'warn');
+        addStatus('Too many attempts. Try again in a moment.', 'warn');
       } else if (event.code === 1006) {
         addStatus(
-          '⚠️ Connection rejected before opening (1006). iPhone: allow Settings → Privacy & Security → Local Network for Safari/WebKit, stay on one WiFi (not Guest), and allow this app in the PC firewall.',
+          'Connection rejected before opening (1006). iPhone: allow Settings → Privacy & Security → Local Network for Safari/WebKit, stay on one WiFi (not Guest), and allow this app in the PC firewall.',
           'warn'
         );
       }
 
-      if (everConnected) addStatus('🔌 Disconnected, reconnecting...', 'warn');
+      if (everConnected) addStatus('Disconnected, reconnecting...', 'warn');
       if (!reconnectHintShown) {
         reconnectHintShown = true;
         addStatus('↻ Not connected. Tap the Reconnect button above to retry now.', 'warn');
@@ -873,7 +934,7 @@
 
   function handleServerError(message) {
     const label = message.message || message.code || 'Terjadi kesalahan';
-    addStatus(`⚠️ ${label}`, 'warn');
+    addStatus(`${label}`, 'warn');
     if (typeof message.fileId === 'string') {
       const record = outgoing.get(message.fileId);
       if (record) {
@@ -1025,7 +1086,7 @@
     });
 
     addText(myName || 'saya', text, true, targets.length ? targetNames(targets) : null);
-    if (!queued) addStatus('📨 Menunggu koneksi...', 'warn');
+    if (!queued) addStatus('Menunggu koneksi...', 'warn');
     textInput.value = '';
     resizeInput();
     textInput.focus();
@@ -1095,13 +1156,13 @@
     { targets = [...selectedTargets], fileId, offset = 0, view = null } = {}
   ) {
     if (!authOk || !ws || ws.readyState !== 1) {
-      addStatus('⚠️ Tunggu koneksi siap dulu...', 'warn');
+      addStatus('Tunggu koneksi siap dulu...', 'warn');
       return;
     }
 
     const size = Number(file.size);
     if (!Number.isSafeInteger(size) || size < 0) {
-      addStatus('⚠️ Invalid file size.', 'warn');
+      addStatus('Invalid file size.', 'warn');
       return;
     }
     if (size >= LARGE_FILE_CONFIRM_BYTES && !view && offset === 0) {
@@ -1109,7 +1170,7 @@
         `Kirim ${cleanDisplayName(file.name)} (${fmtSize(size)})? Ukuran file 50 MB ke atas.`
       );
       if (!proceed) {
-        addStatus(`⚠️ Pengiriman ${cleanDisplayName(file.name)} dibatalkan.`, 'warn');
+        addStatus(`Pengiriman ${cleanDisplayName(file.name)} dibatalkan.`, 'warn');
         return;
       }
     }
@@ -1367,9 +1428,39 @@
       qrModal.hidden = false;
     } catch (error) {
       logWarning('Unable to load the QR code', error);
-      addStatus('⚠️ Failed to load QR code', 'warn');
+      addStatus('Failed to load QR code', 'warn');
     }
   }
+
+  function openPhotoPreview(url, name, size) {
+    photoLightboxImg.src = url;
+    photoLightboxImg.alt = cleanDisplayName(name);
+    photoLightboxDownload.href = url;
+    photoLightboxDownload.download = cleanDisplayName(name);
+    photoLightboxDownload.replaceChildren(
+      makeIcon('i-download'),
+      document.createTextNode(`Download (${fmtSize(size)})`)
+    );
+    photoLightboxDownload.setAttribute(
+      'aria-label',
+      `Download ${cleanDisplayName(name)} (${fmtSize(size)})`
+    );
+    photoLightbox.hidden = false;
+  }
+
+  function closePhotoPreview() {
+    photoLightbox.hidden = true;
+    photoLightboxImg.removeAttribute('src');
+  }
+
+  $('photoLightboxClose').addEventListener('click', closePhotoPreview);
+  photoLightboxDownload.addEventListener('click', closePhotoPreview);
+  photoLightbox.addEventListener('click', (event) => {
+    if (event.target === photoLightbox) closePhotoPreview();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !photoLightbox.hidden) closePhotoPreview();
+  });
 
   $('qrBtn').addEventListener('click', showQr);
   $('qrBtn2').addEventListener('click', showQr);

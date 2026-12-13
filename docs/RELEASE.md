@@ -12,6 +12,22 @@
   real HTML hero with the app mock beside the copy, bento feature grid,
   local badges (no external requests), fluid layout from phone to desktop,
   and 44px touch targets in the web app. No new dependencies were added.
+- **Mobile polish.** Slimmer message composer on small screens (the
+  recipient picker becomes icon-only, tighter gaps/padding and 40px
+  secondary buttons give the text field ~22px more width on narrow
+  phones), and received photos/videos now show a download button under
+  the preview — preview works even when the sender sends no MIME type.
+- **Mobile fixes.** The recipient popover now opens on-screen on phones
+  (anchored to the button's left edge), and media bubbles hug the
+  photo/video aspect ratio instead of stretching into a square-ish box.
+- **Fixed whole-app scrolling.** The document itself no longer scrolls or
+  rubber-bands on mobile — only the chat area scrolls.
+- **Icon refresh.** Emoji in the web UI (status banners, download buttons,
+  transfer states, name pencil) replaced with inline SVG line icons.
+- **Photo preview.** Tapping a photo in chat opens a fullscreen preview
+  with its own download button, so the image can be inspected big before
+  deciding to save it. Ctrl/Cmd-click still opens the browser's own
+  image viewer.
 
 ## 2.0.1: Rust portable rewrite, renamed to KyoShare
 
