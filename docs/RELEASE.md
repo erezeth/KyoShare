@@ -1,5 +1,23 @@
 # Release notes
 
+## 2.1.1: Version info sync, verified green icon
+
+### Fixed
+
+- **Windows version info synced.** The exe `FileVersion`/`ProductVersion`
+  (from `app.rc`, compiled by `build.rs`) was stale at `1.1.0.0` while the
+  app was already on 2.1.0. It now reports `2.1.1.0`, matching the release.
+- **Logo color verified.** The release exe was rebuilt so the embedded exe
+  icon, GUI window/tray icon (`logo_rgba`), and web favicon all use the
+  green branding (`#34d399` on `#0a1512`) from `assets/logo.svg` — an exe
+  built from a dirty working tree could previously carry a different icon
+  color until rebuilt.
+
+### Changed
+
+- Version bump only (`Cargo.toml`, `package.json`, `Cargo.lock`,
+  `app.rc`); no functional changes from 2.1.0.
+
 ## 2.1.0: Unlimited file sizes, refreshed website
 
 ### Changed

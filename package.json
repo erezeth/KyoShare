@@ -1,6 +1,6 @@
 {
   "name": "kyo-share",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Share data (text, photos, videos) between devices on the same local network.",
   "license": "GPL-3.0-only",
   "author": "erezeth",
