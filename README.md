@@ -145,7 +145,6 @@ Configuration is read from environment variables. See [`.env.example`](.env.exam
 | `ALLOWED_ORIGINS`          | same host  | Comma-separated extra WebSocket origins allowed by the origin check    |
 | `TRUST_PROXY`              | `false`    | Trust `X-Forwarded-*` (only when behind a trusted reverse proxy)       |
 | `MAX_CLIENTS`              | `100`      | Maximum concurrent WebSocket connections                               |
-| `MAX_FILE_SIZE_MB`         | `100`      | Maximum declared file size                                             |
 | `MAX_ACTIVE_TRANSFERS`     | `3`        | Concurrent outgoing transfers per client                               |
 | `WS_MAX_PAYLOAD_BYTES`     | `65536`    | Maximum WebSocket message size (one 16 KiB chunk fits comfortably)     |
 | `WS_MAX_BUFFERED_BYTES`    | `16777216` | Disconnect a recipient whose socket buffer grows beyond this           |
@@ -159,6 +158,8 @@ Configuration is read from environment variables. See [`.env.example`](.env.exam
 | `LOG_LEVEL`                | `info`     | `error`, `warn`, `info`, or `debug`                                    |
 
 `ACCESS_TOKEN` must be at least 16 characters. Tokens are compared in constant time.
+
+Files have no size limit. Sending a file of 50 MB or more asks for confirmation first.
 
 ## HTTPS / WSS
 
@@ -237,7 +238,7 @@ The server checks that the `fileId` belongs to the sender, that the declared siz
 - **XSS:** the server normalizes names/MIME types and bounds message sizes. The client inserts all dynamic values with `textContent`, never `innerHTML`, and the server sends a restrictive CSP. Chat text may contain `<`/`>` as plain text and is never interpreted as HTML.
 - **Origin check:** browser WebSocket upgrades must be same-origin unless listed in `ALLOWED_ORIGINS` (or `PUBLIC_URL`). Non-browser clients without an `Origin` header are allowed.
 - **Rate limits:** chat, file bytes/chunks, auth attempts, and QR requests are limited in memory per client/IP.
-- **Resource limits:** message payloads, file sizes, active transfers, clients, and slow-socket buffers are bounded.
+- **Resource limits:** message payloads, active transfers, clients, and slow-socket buffers are bounded. File sizes are not limited; files of 50 MB or more require sender confirmation.
 - **No secrets in code:** tokens come from `ACCESS_TOKEN` or a cryptographically random startup value.
 - **Token in the join URL:** the URL/QR contains the token so scanning works. The client stores it in `sessionStorage` and replaces the address-bar entry, but the initial request may still appear in server/proxy logs. Treat logs as sensitive.
 - **No persistence or E2E encryption:** the server sees all relayed content. If that is not acceptable, use a VPN/TLS tunnel or add end-to-end encryption (not implemented).

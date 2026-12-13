@@ -206,7 +206,6 @@ pub fn now_ms() -> u64 {
 
 pub const MAX_NAME_LEN: usize = 20;
 pub const MAX_CHAT_LEN: usize = 2000;
-pub const MAX_FILE_SIZE: u64 = 100 * 1024 * 1024;
 
 type PErr = (String, String);
 fn perr(code: &str, msg: &str) -> PErr {
@@ -391,15 +390,9 @@ pub fn validate_client_message(raw: &Value) -> Result<Value, PErr> {
             else {
                 return Err(perr(
                     "INVALID_FILE_SIZE",
-                    &format!("file size must be between 0 and {MAX_FILE_SIZE} bytes"),
+                    "file size must be a non-negative integer",
                 ));
             };
-            if size > MAX_FILE_SIZE {
-                return Err(perr(
-                    "INVALID_FILE_SIZE",
-                    &format!("file size must be between 0 and {MAX_FILE_SIZE} bytes"),
-                ));
-            }
             let offset = match obj.get("offset") {
                 None => 0,
                 Some(o) => match o.as_u64().filter(|_| o.is_u64()) {
@@ -1309,13 +1302,13 @@ async fn handle_socket(socket: WebSocket, inner: Arc<Inner>, ip: String, origin_
                     }
                     authorized = true;
                     inner.authorized.lock().unwrap().insert(id.clone());
-                    let _ = tx.send(WsMsg::Text(json!({"type":"auth-ok","authRequired":true,"limits":{"maxFileSize":MAX_FILE_SIZE,"maxChatLength":MAX_CHAT_LEN,"maxNameLength":MAX_NAME_LEN}}).to_string().into()));
+                    let _ = tx.send(WsMsg::Text(json!({"type":"auth-ok","authRequired":true,"limits":{"maxChatLength":MAX_CHAT_LEN,"maxNameLength":MAX_NAME_LEN}}).to_string().into()));
                     continue;
                 }
 
                 match ty.as_str() {
                     "auth" => {
-                        let _ = tx.send(WsMsg::Text(json!({"type":"auth-ok","authRequired":true,"limits":{"maxFileSize":MAX_FILE_SIZE,"maxChatLength":MAX_CHAT_LEN,"maxNameLength":MAX_NAME_LEN}}).to_string().into()));
+                        let _ = tx.send(WsMsg::Text(json!({"type":"auth-ok","authRequired":true,"limits":{"maxChatLength":MAX_CHAT_LEN,"maxNameLength":MAX_NAME_LEN}}).to_string().into()));
                     }
                     "hello" => {
                         let client_id = message["clientId"].as_str().unwrap_or("").to_string();

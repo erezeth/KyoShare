@@ -53,12 +53,11 @@
   const MAX_OUTBOX = 100;
   const CHUNK = 16 * 1024;
   const HIGH_WATER = 512 * 1024;
-  const DEFAULT_MAX_FILE_SIZE = 100 * 1024 * 1024;
+  const LARGE_FILE_CONFIRM_BYTES = 50 * 1024 * 1024;
   const WS_URL = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host;
   const URL_PATTERN = /https?:\/\/[^\s<>"']+/gi;
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  let maxFileSize = DEFAULT_MAX_FILE_SIZE;
   let maxChatLength = 2000;
   let maxNameLength = 20;
 
@@ -764,9 +763,6 @@
 
   function applyLimits(limits) {
     if (!isPlainObject(limits)) return;
-    if (Number.isSafeInteger(limits.maxFileSize) && limits.maxFileSize >= 0) {
-      maxFileSize = limits.maxFileSize;
-    }
     if (Number.isSafeInteger(limits.maxChatLength) && limits.maxChatLength > 0) {
       maxChatLength = limits.maxChatLength;
     }
@@ -1108,12 +1104,14 @@
       addStatus('⚠️ Invalid file size.', 'warn');
       return;
     }
-    if (size > maxFileSize) {
-      addStatus(
-        `⚠️ ${cleanDisplayName(file.name)} melebihi batas ${fmtSize(maxFileSize)}.`,
-        'warn'
+    if (size >= LARGE_FILE_CONFIRM_BYTES && !view && offset === 0) {
+      const proceed = confirm(
+        `Kirim ${cleanDisplayName(file.name)} (${fmtSize(size)})? Ukuran file 50 MB ke atas.`
       );
-      return;
+      if (!proceed) {
+        addStatus(`⚠️ Pengiriman ${cleanDisplayName(file.name)} dibatalkan.`, 'warn');
+        return;
+      }
     }
 
     const id = fileId || makeFileId();
@@ -1221,7 +1219,6 @@
       !/^[A-Za-z0-9_-]{4,32}$/.test(message.fileId) ||
       !Number.isSafeInteger(message.size) ||
       message.size < 0 ||
-      message.size > maxFileSize ||
       incoming.has(message.fileId)
     ) {
       logWarning('Ignoring invalid file-start message', message);
@@ -1292,6 +1289,7 @@
     }
 
     try {
+      // shortcut: received file buffered as in-memory Blob chunks; multi-GB files can OOM the tab — upgrade: stream to a File System Access writable when available.
       const blob = new Blob(transfer.chunks, { type: transfer.mime });
       transfer.view.complete();
       addFile(transfer.from, transfer.name, transfer.mime, blob, false);

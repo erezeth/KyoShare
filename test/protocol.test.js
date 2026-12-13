@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { validateClientMessage, ProtocolError } = require('../src/protocol');
 
-const options = { maxNameLength: 20, maxChatLength: 2000, maxFileSize: 1024 };
+const options = { maxNameLength: 20, maxChatLength: 2000 };
 
 test('auth accepts a bounded string token', () => {
   assert.deepEqual(validateClientMessage({ type: 'auth', token: 'abc' }), {
@@ -90,10 +90,23 @@ test('file-start validates fileId, name, MIME and size', () => {
   assert.throws(
     () =>
       validateClientMessage(
-        { type: 'file-start', fileId: 'file-1234', name: 'a', mime: 'text/plain', size: 2048 },
+        { type: 'file-start', fileId: 'file-1234', name: 'a', mime: 'text/plain', size: -1 },
         options
       ),
     (error) => error.code === 'INVALID_FILE_SIZE'
+  );
+  assert.equal(
+    validateClientMessage(
+      {
+        type: 'file-start',
+        fileId: 'file-1234',
+        name: 'big.mp4',
+        mime: 'video/mp4',
+        size: 500 * 1024 * 1024,
+      },
+      options
+    ).size,
+    500 * 1024 * 1024
   );
   assert.throws(
     () =>

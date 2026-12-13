@@ -175,7 +175,7 @@ async fn chat_and_file_relay() {
     let mut c1 = connect(port).await;
     send(&mut c1, json!({"type":"auth","token":TOKEN})).await;
     let ok = read_until(&mut c1, "auth-ok").await;
-    assert_eq!(ok["limits"]["maxFileSize"], json!(100 * 1024 * 1024));
+    assert!(ok["limits"].get("maxFileSize").is_none());
     send(
         &mut c1,
         json!({"type":"hello","name":"Ann","clientId":"tab1"}),

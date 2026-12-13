@@ -154,7 +154,6 @@ function setupWebSocket({ server, config, logger, registry, transfers }) {
         type: 'auth-ok',
         authRequired: config.authRequired,
         limits: {
-          maxFileSize: config.maxFileSize,
           maxChatLength: config.maxChatLength,
           maxNameLength: config.maxNameLength,
         },
@@ -503,7 +502,6 @@ function setupWebSocket({ server, config, logger, registry, transfers }) {
         message = validateClientMessage(raw, {
           maxNameLength: config.maxNameLength,
           maxChatLength: config.maxChatLength,
-          maxFileSize: config.maxFileSize,
         });
       } catch (error) {
         if (error instanceof ProtocolError) {

@@ -1,5 +1,15 @@
 # Release notes
 
+## Unreleased
+
+### Changed
+
+- File size limit removed: `MAX_FILE_SIZE_MB` (Node, default 100 MB) and the
+  matching Rust `MAX_FILE_SIZE` cap are gone, along with the `maxFileSize`
+  field in the `auth-ok` limits payload. Files of any size (video, photos,
+  archives) can now be sent; the sender gets a confirmation prompt first for
+  files of 50 MB or more.
+
 ## 2.0.1: Rust portable rewrite, renamed to KyoShare
 
 ### Added

@@ -102,7 +102,6 @@ test('loadConfig generates a token when ACCESS_TOKEN is missing', () => {
 test('loadConfig rejects weak tokens and incomplete TLS configuration', () => {
   assert.throws(() => loadConfig({ ACCESS_TOKEN: 'too-short' }), /at least 16/);
   assert.throws(() => loadConfig({ TLS_KEY: '/tmp/key.pem' }), /together/);
-  assert.throws(() => loadConfig({ MAX_FILE_SIZE_MB: 'not-a-number' }), /MAX_FILE_SIZE_MB/);
 });
 
 test('AUTH_DISABLED explicitly removes authentication', () => {

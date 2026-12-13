@@ -85,7 +85,6 @@ function requireFileId(value) {
 function validateClientMessage(raw, options = {}) {
   const maxNameLength = options.maxNameLength ?? 20;
   const maxChatLength = options.maxChatLength ?? 2000;
-  const maxFileSize = options.maxFileSize ?? 100 * 1024 * 1024;
 
   if (!isPlainObject(raw)) {
     throw new ProtocolError('INVALID_MESSAGE', 'Message must be a JSON object');
@@ -147,11 +146,8 @@ function validateClientMessage(raw, options = {}) {
       }
       const name = sanitizeFileName(raw.name);
       if (!name) throw new ProtocolError('INVALID_FILE_NAME', 'file name is invalid');
-      if (!Number.isSafeInteger(raw.size) || raw.size < 0 || raw.size > maxFileSize) {
-        throw new ProtocolError(
-          'INVALID_FILE_SIZE',
-          `file size must be between 0 and ${maxFileSize} bytes`
-        );
+      if (!Number.isSafeInteger(raw.size) || raw.size < 0) {
+        throw new ProtocolError('INVALID_FILE_SIZE', 'file size must be a non-negative integer');
       }
       const offset = raw.offset === undefined ? 0 : raw.offset;
       if (!Number.isSafeInteger(offset) || offset < 0 || offset > raw.size) {

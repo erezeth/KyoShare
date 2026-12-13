@@ -54,7 +54,6 @@ function loadConfig(env = process.env) {
     ? null
     : configuredToken || crypto.randomBytes(32).toString('base64url');
 
-  const maxFileSizeMb = readInt(env, 'MAX_FILE_SIZE_MB', 100, { min: 0, max: 2048 });
   const fileRateMbps = readInt(env, 'FILE_RATE_MBPS', 32, { min: 1, max: 1024 });
   const fileBurstMb = readInt(env, 'FILE_RATE_BURST_MB', 4, { min: 1, max: 256 });
 
@@ -75,7 +74,6 @@ function loadConfig(env = process.env) {
     maxClients: readInt(env, 'MAX_CLIENTS', 100, { min: 1, max: 10000 }),
     maxNameLength: 20,
     maxChatLength: 2000,
-    maxFileSize: maxFileSizeMb * 1024 * 1024,
     maxActiveTransfers: readInt(env, 'MAX_ACTIVE_TRANSFERS', 3, { min: 1, max: 50 }),
     // The browser sends 16 KiB chunks plus a small header, so a lower cap breaks file transfer.
     wsMaxPayload: readInt(env, 'WS_MAX_PAYLOAD_BYTES', 64 * 1024, {
