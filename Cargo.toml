@@ -1,6 +1,6 @@
 [package]
 name = "kyo-share"
-version = "2.1.1"
+version = "2.1.2"
 edition = "2021"
 license = "GPL-3.0-only"
 description = "Share text and files between devices on the same LAN (native GUI + web)"

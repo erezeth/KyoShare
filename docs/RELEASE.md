@@ -1,5 +1,15 @@
 # Release notes
 
+## 2.1.2: Full English UI and README
+
+### Fixed
+
+- **English everywhere.** Leftover Indonesian strings in the web app
+  (`public/app.js`: connection-lost, transfer-failed, and confirmation
+  messages) are now English, matching the static UI. README button labels
+  now match the actual English app labels, with no emoji glyphs or em
+  dashes in the prose.
+
 ## 2.1.1: Version info sync, verified green icon
 
 ### Fixed
@@ -12,11 +22,6 @@
   green branding (`#34d399` on `#0a1512`) from `assets/logo.svg` — an exe
   built from a dirty working tree could previously carry a different icon
   color until rebuilt.
-- **English everywhere.** Leftover Indonesian strings in the web app
-  (`public/app.js`: connection-lost, transfer-failed, and confirmation
-  messages) are now English, matching the static UI. README button labels
-  now match the actual English app labels, with no emoji glyphs or em
-  dashes in the prose.
 
 ### Changed
 
