@@ -12,11 +12,16 @@
   green branding (`#34d399` on `#0a1512`) from `assets/logo.svg` — an exe
   built from a dirty working tree could previously carry a different icon
   color until rebuilt.
+- **English everywhere.** Leftover Indonesian strings in the web app
+  (`public/app.js`: connection-lost, transfer-failed, and confirmation
+  messages) are now English, matching the static UI. README button labels
+  now match the actual English app labels, with no emoji glyphs or em
+  dashes in the prose.
 
 ### Changed
 
 - Version bump (`Cargo.toml`, `package.json`, `Cargo.lock`, `app.rc`) plus
-  the icon cache fix above; no other functional changes from 2.1.0.
+  the icon cache fix; no other functional changes from 2.1.0.
 
 ## 2.1.0: Unlimited file sizes, refreshed website
 

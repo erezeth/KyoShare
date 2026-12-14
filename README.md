@@ -19,13 +19,13 @@ Share text, photos, videos, and files between devices on the same LAN over a Web
 - Send photos and videos with inline previews (photos open a fullscreen preview on tap) and download buttons, plus other files
 - **Targeted file transfers** with per-recipient delivery; broadcast is still available
 - Transfer progress and connection status in the UI
-- Fresh green-themed **dark-only** interface, with a **Sambung Ulang** (reconnect) button that appears highlighted whenever the connection drops
-- Lightweight front-end: one HTML file plus one script, system fonts, inline SVG icons, and an optimized PNG logo — no frameworks, no build step, no external requests
+- Fresh green-themed **dark-only** interface, with a **Reconnect** button that appears highlighted whenever the connection drops
+- Lightweight front-end: one HTML file plus one script, system fonts, inline SVG icons, and an optimized PNG logo, with no frameworks, no build step, and no external requests
 - Initial-letter avatars, a CSS-only empty state, and `aria-live` chat announcements
 - Drag & drop files on desktop
-- Temporary nickname — pick your own or continue as guest (`user-1`, `user-2`, ...)
+- Temporary nickname: pick your own or continue as guest (`user-1`, `user-2`, ...)
 - Nickname restored after reconnect for the same tab
-- QR code to quickly open on a phone — the QR encodes the join URL **with the access token**, so scanning connects without typing anything; a rotating **4-digit join code** shown in the desktop app works as a typed alternative to the long token
+- QR code to quickly open on a phone: the QR encodes the join URL **with the access token**, so scanning connects without typing anything; a rotating **4-digit join code** shown in the desktop app works as a typed alternative to the long token
 - Responsive layout, no database, no upload to disk
 - Idle-client heartbeat, strict message validation, rate limits, and graceful shutdown
 
@@ -40,9 +40,9 @@ target\release\kyo-share.exe
 ```
 
 1. Double-click `kyo-share.exe`: a small window opens.
-2. Click **▶ Mulai Server**. The window shows the join URL, access token, a 4-digit join code, and a QR code.
+2. Click **Start Server**. The window shows the join URL, access token, a 4-digit join code, and a QR code.
 3. Scan the QR (or open the URL) on a phone/other device on the same WiFi/LAN. Chat and file transfer work exactly as in the web app; the port is `3000`. A device that opened the IP manually can type the 4-digit join code into the token prompt instead of the long token; the code rotates on every Start.
-4. Click **■ Berhenti** (or close the window) to stop.
+4. Click **Stop** (or close the window) to stop.
 
 Notes:
 
@@ -50,8 +50,8 @@ Notes:
 - A fresh access token is generated on every Start and shown in the window. To use a stable one, set `ACCESS_TOKEN` (minimum 16 characters) before launching: `$env:ACCESS_TOKEN = "..."; .\kyo-share.exe`.
 - Inside the web app, the existing QR button still works (`GET /qr`).
 - Plain HTTP on the LAN (no TLS in this build): only use on a trusted network.
-- **Minimize ke Tray** hides the window to the system tray (double-click the tray icon or use its menu to restore; quit from there too). The exe is a GUI-subsystem app, so no terminal window opens on launch.
-- iPhone stays "Offline" on first entry? iOS blocks the first WebSocket until Local Network access is allowed: enable **Settings → Privacy & Security → Local Network → Safari/WebKit**, use the same WiFi (not a Guest network), and tap the **Sambung Ulang** button in the web app; it also rescues attempts stuck in "Menyambung…".
+- **Minimize to Tray** hides the window to the system tray (double-click the tray icon or use its menu to restore; quit from there too). The exe is a GUI-subsystem app, so no terminal window opens on launch.
+- iPhone stays "Offline" on first entry? iOS blocks the first WebSocket until Local Network access is allowed: enable **Settings → Privacy & Security → Local Network → Safari/WebKit**, use the same WiFi (not a Guest network), and tap the **Reconnect** button in the web app; it also rescues attempts stuck in "Connecting…".
 - Tests: `cargo test` (logic + WebSocket integration, including join-code auth and QR/token flow).
 
 The Rust server (`src/server.rs`) is a port of the Node implementation below and keeps the same WebSocket protocol, so the existing web client (`public/`) works unchanged. The Node version remains in the repo as reference/fallback.
@@ -76,15 +76,15 @@ server.js ──► src/create-server.js
 
 ### UI assets
 
-- [`assets/banner.svg`](assets/banner.svg) — README banner
-- [`assets/logo.svg`](assets/logo.svg) — source artwork for the app logo; [`assets/kyo-share.ico`](assets/kyo-share.ico) is the Windows executable/tray icon source for `app.rc`, and a 128 px copy is served from [`public/icon.png`](public/icon.png) (the server only exposes the `public/` directory)
+- [`assets/banner.svg`](assets/banner.svg): README banner
+- [`assets/logo.svg`](assets/logo.svg): source artwork for the app logo; [`assets/kyo-share.ico`](assets/kyo-share.ico) is the Windows executable/tray icon source for `app.rc`, and a 128 px copy is served from [`public/icon.png`](public/icon.png) (the server only exposes the `public/` directory)
 
 ### Data flow
 
 1. The browser loads the static client. If the server requires authentication and there is no token in `sessionStorage`, the client asks for one.
 2. The client connects to `ws://` or `wss://` and sends an `auth` message first.
 3. The server validates the token, replies with `auth-ok`, and the client identifies itself with `hello` or `guest`.
-4. The server broadcasts the named-user list. Chats and files are delivered to the selected peer, or to every named peer when "Semua" is selected.
+4. The server broadcasts the named-user list. Chats and files are delivered to the selected peer, or to every named peer when "Everyone" is selected.
 5. A file transfer starts with `file-start`, is followed by binary chunks, and finishes with `file-end`. The server tracks the owner, recipients, and received byte count so a client cannot inject chunks into another user's transfer.
 
 ## Requirements
@@ -187,7 +187,7 @@ The WebSocket endpoint is the same host/port as the HTTP app. JSON control messa
 | `auth`        | `token`                                             | Must be the first message when auth is enabled                    |
 | `hello`       | `name`, `clientId`                                  | Restores a remembered name; `name` may be `null`                  |
 | `guest`       | `clientId`                                          | Assigns a `user-N` name                                           |
-| `ping`        | —                                                   | Application-level keepalive                                       |
+| `ping`        | none                                                | Application-level keepalive                                       |
 | `chat`        | `text`, optional `target`                           | `target` is a peer ID; omit to broadcast to all other named peers |
 | `file-start`  | `fileId`, `name`, `mime`, `size`, optional `target` | Declares a transfer; server replies `file-start-ack`              |
 | `file-end`    | `fileId`                                            | Completes a transfer after all chunks                             |
@@ -202,7 +202,7 @@ Unknown fields are rejected. `fileId` must match `[A-Za-z0-9_-]{4,32}`.
 | `auth-ok`                                 | `authRequired`, `limits`                                      | Authentication succeeded; limits include max file/chat/name sizes |
 | `auth-error`                              | `message`                                                     | Auth failed; socket closes with 4401 (4429 if rate-limited)       |
 | `welcome`                                 | `id`, `name`                                                  | Stable peer ID and assigned name                                  |
-| `need-name`                               | —                                                             | The client must send `hello` or `guest`                           |
+| `need-name`                               | none                                                          | The client must send `hello` or `guest`                           |
 | `users`                                   | `users: [{ id, name }]`                                       | Named online users                                                |
 | `chat`                                    | `from`, `fromId`, `text`, `ts`, optional `target`             | Relayed chat                                                      |
 | `file-start-ack`                          | `fileId`, `recipients`                                        | The sender may start sending chunks when `recipients > 0`         |
@@ -214,7 +214,7 @@ Unknown fields are rejected. `fileId` must match `[A-Za-z0-9_-]{4,32}`.
 ### Binary chunk format
 
 ```text
-byte 0          : fileId length (1–32)
+byte 0          : fileId length (1-32)
 bytes 1..N      : fileId (ASCII)
 remaining bytes : chunk payload (the client uses 16 KiB chunks)
 ```
@@ -260,7 +260,7 @@ Tests use Node's built-in test runner and the existing `ws` dependency; no extra
 1. Start with a known token: `ACCESS_TOKEN=dev-token-0123456789 pnpm start`.
 2. Open the printed URL in two browser tabs or two devices. Confirm the token disappears from the address bar and both clients show **Online**.
 3. Send a broadcast chat, then select one recipient and send a targeted chat. Confirm only the selected client receives the targeted message.
-4. Send a small file to a target and confirm the progress bar reaches 100% on both sides. Send another file with **Semua** selected.
+4. Send a small file to a target and confirm the progress bar reaches 100% on both sides. Send another file with **Everyone** selected.
 5. Try a wrong token and confirm the auth overlay appears without a reconnect loop.
 6. Stop the server with `Ctrl+C` or `SIGTERM`; confirm it logs the signal and exits within a few seconds.
 
