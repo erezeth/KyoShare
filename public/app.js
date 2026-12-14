@@ -299,7 +299,7 @@
   async function copyText(text) {
     try {
       await navigator.clipboard.writeText(text);
-      toast('Tersalin');
+      toast('Copied');
       return;
     } catch (error) {
       logWarning('Clipboard API failed; falling back to execCommand', error);
@@ -549,11 +549,11 @@
 
   function requestGuest() {
     if (!authOk) {
-      addStatus('Tunggu koneksi siap dulu...', 'warn');
+      addStatus('Wait for the connection to be ready first...', 'warn');
       return;
     }
     guestBtn.disabled = true;
-    guestBtn.textContent = 'Menghubungkan...';
+    guestBtn.textContent = 'Connecting...';
     clearTimeout(guestTimer);
     wsSend({ type: 'guest', clientId });
     guestTimer = setTimeout(resetGuestBtn, 6000);
@@ -654,7 +654,7 @@
     connStatus.classList.toggle('online', online);
     connStatus.classList.toggle('connecting', connecting);
     connLabel.textContent = online ? 'Online' : connecting ? 'Connecting…' : 'Offline';
-    connStatus.title = `Status koneksi: ${connLabel.textContent}`;
+    connStatus.title = `Connection status: ${connLabel.textContent}`;
 
     for (const btn of reconnectBtns) {
       // Enabled while connecting too: a first attempt stuck in CONNECTING
@@ -779,17 +779,17 @@
       setOnline('offline');
 
       for (const pending of pendingAcks.values()) {
-        pending.resolve({ ok: false, message: 'Koneksi terputus' });
+        pending.resolve({ ok: false, message: 'Connection lost' });
       }
       pendingAcks.clear();
 
       for (const transfer of incoming.values()) {
-        transfer.view.fail('Koneksi terputus');
+        transfer.view.fail('Connection lost');
       }
       incoming.clear();
 
       for (const record of outgoing.values()) {
-        record.view.fail('Koneksi terputus', () => retryTransfer(record, true));
+        record.view.fail('Connection lost', () => retryTransfer(record, true));
       }
 
       if (event.code === 4401) {
@@ -798,7 +798,7 @@
         return;
       }
       if (event.code === 4403) {
-        addStatus('Origin koneksi ditolak oleh server.', 'warn');
+        addStatus('Connection origin rejected by the server.', 'warn');
       } else if (event.code === 4429) {
         addStatus('Too many attempts. Try again in a moment.', 'warn');
       } else if (event.code === 1006) {
@@ -1086,7 +1086,7 @@
     });
 
     addText(myName || 'saya', text, true, targets.length ? targetNames(targets) : null);
-    if (!queued) addStatus('Menunggu koneksi...', 'warn');
+    if (!queued) addStatus('Waiting for connection...', 'warn');
     textInput.value = '';
     resizeInput();
     textInput.focus();
@@ -1156,7 +1156,7 @@
     { targets = [...selectedTargets], fileId, offset = 0, view = null } = {}
   ) {
     if (!authOk || !ws || ws.readyState !== 1) {
-      addStatus('Tunggu koneksi siap dulu...', 'warn');
+      addStatus('Wait for the connection to be ready first...', 'warn');
       return;
     }
 
@@ -1167,10 +1167,10 @@
     }
     if (size >= LARGE_FILE_CONFIRM_BYTES && !view && offset === 0) {
       const proceed = confirm(
-        `Kirim ${cleanDisplayName(file.name)} (${fmtSize(size)})? Ukuran file 50 MB ke atas.`
+        `Send ${cleanDisplayName(file.name)} (${fmtSize(size)})? File size is 50 MB or more.`
       );
       if (!proceed) {
-        addStatus(`Pengiriman ${cleanDisplayName(file.name)} dibatalkan.`, 'warn');
+        addStatus(`Sending ${cleanDisplayName(file.name)} was cancelled.`, 'warn');
         return;
       }
     }
@@ -1206,7 +1206,7 @@
     if (targets.length) startMessage.targets = targets;
 
     if (!socketSend(startMessage)) {
-      record.view.fail('Koneksi terputus', () => retryTransfer(record, true));
+      record.view.fail('Connection lost', () => retryTransfer(record, true));
       return;
     }
 
@@ -1216,7 +1216,7 @@
         retryTransfer(record, true);
         return;
       }
-      record.view.fail(ack.message || 'Ditolak server', () => retryTransfer(record, false));
+      record.view.fail(ack.message || 'Rejected by server', () => retryTransfer(record, false));
       return;
     }
     if (!ack.recipients) {
@@ -1235,7 +1235,7 @@
 
     try {
       while (sent < size) {
-        if (!ws || ws.readyState !== 1) throw new Error('Koneksi terputus');
+        if (!ws || ws.readyState !== 1) throw new Error('Connection lost');
         if (record.failed) throw new Error(record.failed.message);
 
         const buffer = await readBlob(file.slice(sent, sent + CHUNK));
@@ -1247,7 +1247,7 @@
         packet.set(new Uint8Array(buffer), headerLength);
 
         while (ws.bufferedAmount > HIGH_WATER) {
-          if (!ws || ws.readyState !== 1) throw new Error('Koneksi terputus');
+          if (!ws || ws.readyState !== 1) throw new Error('Connection lost');
           await sleep(20);
         }
 
@@ -1261,7 +1261,7 @@
 
       if (record.failed) throw new Error(record.failed.message);
       if (!socketSend({ type: 'file-end', fileId: id })) {
-        throw new Error('Koneksi terputus saat menyelesaikan file');
+        throw new Error('Connection lost while finishing the file');
       }
       const endAck = await waitForAck(id);
       if (!endAck.ok) throw new Error(endAck.message || 'Server menolak file');
@@ -1270,7 +1270,7 @@
       addFile(myName || 'saya', file.name, file.type || 'application/octet-stream', file, true);
     } catch (error) {
       logWarning('File transfer failed', error);
-      record.view.fail(error.message || 'Transfer gagal', () => retryTransfer(record, false));
+      record.view.fail(error.message || 'Transfer failed', () => retryTransfer(record, false));
     }
   }
 
@@ -1325,7 +1325,7 @@
 
     const chunk = view.subarray(1 + idLength);
     if (transfer.received + chunk.byteLength > transfer.size) {
-      transfer.view.fail('Data melebihi ukuran yang dideklarasikan');
+      transfer.view.fail('Data exceeds the declared size');
       incoming.delete(fileId);
       return;
     }
